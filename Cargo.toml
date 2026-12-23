@@ -1,0 +1,28 @@
+[package]
+name = "liteshell"
+version = "0.0.1"
+edition = "2024"
+description = "Bar atas, launcher, dan dock ringan untuk Windows 10, tanpa webview"
+publish = false
+
+[dependencies]
+# Tahap 0: dua renderer dikompilasi sekaligus supaya bisa dibandingkan tanpa
+# kompilasi ulang (pilih lewat variabel lingkungan SLINT_BACKEND).
+# Setelah renderer terpilih, fitur yang tidak dipakai dibuang.
+slint = { version = "1.19", default-features = false, features = [
+    "std",
+    "compat-1-2",
+    "backend-winit",
+    "renderer-software",
+    "renderer-femtovg",
+] }
+
+[build-dependencies]
+slint-build = "1.19"
+
+[profile.release]
+opt-level = "s"
+lto = true
+codegen-units = 1
+strip = true
+panic = "abort"

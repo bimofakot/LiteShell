@@ -10,6 +10,25 @@ Perbarui file ini di akhir SETIAP sesi. Entri terbaru di atas.
 - OS: Windows 10 Enterprise LTSC 2021, 21H2, build 19044.7943.
 - Toolchain: Visual Studio Build Tools belum terpasang, `where link.exe` kosong. Rust juga belum dipastikan terpasang. Ini langkah pertama Tahap 0.
 
+## Tahap 0, kemajuan
+
+- [x] Toolchain terpasang di PC Andra: rustc/cargo 1.100.1, MSVC Build Tools (link.exe ada di folder VS 18 BuildTools, tidak ada di PATH global, itu normal karena rustc mencarinya sendiri), Windows SDK 10.0.26100.
+- [x] Proyek uji Slint 1.19.1 dibuat dan lolos `cargo check` + `clippy` di Linux. BELUM pernah dibuild di Windows.
+- [ ] Build dan jalankan di PC Andra.
+- [ ] Ukur RAM renderer `software` vs `femtovg` (lihat cara di bawah), catat di tabel pengukuran.
+- [ ] Putuskan renderer (Q3), buang fitur renderer yang tidak dipakai dari Cargo.toml.
+
+Cara ukur: dua renderer dikompilasi sekaligus. Di PowerShell (buka Developer PowerShell atau PowerShell biasa):
+
+```
+cargo build --release
+$env:SLINT_BACKEND = "winit-software"; Start-Process .\target\release\liteshell.exe
+# tunggu 10 detik, lalu: pwsh scripts/measure.ps1   (catat Private_MB), klik jendela untuk menutup
+$env:SLINT_BACKEND = "winit-femtovg"; Start-Process .\target\release\liteshell.exe
+# ulangi pengukuran
+Remove-Item Env:SLINT_BACKEND
+```
+
 ## Pengukuran yang sudah ada
 
 | Hal | Hasil | Sumber |
