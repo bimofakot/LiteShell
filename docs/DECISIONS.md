@@ -1,0 +1,33 @@
+# DECISIONS.md — Catatan keputusan
+
+Format: keputusan, alasan, status. Perubahan keputusan ditambahkan sebagai entri baru, jangan menghapus yang lama.
+
+## Keputusan yang sudah diambil (24 Des 2026)
+
+| # | Keputusan | Alasan |
+|---|---|---|
+| D1 | Bahasa: Rust | Ringan, cepat, tanpa runtime besar. |
+| D2 | Tanpa webview/Electron/Tauri | Seelen terukur 753,2 MB, 627,1 MB (sekitar 83%) berasal dari WebView2. |
+| D3 | UI: Slint + crate `windows`. Logika sistem dipisah dari UI | Lebih cepat dibuat dari Direct2D murni, sudut membulat dan transparan mudah. Pemisahan logika memberi jalan pindah toolkit kalau RAM ternyata terlalu besar. |
+| D4 | Urutan: bar atas → launcher → dock | Bar paling mudah dan langsung terasa. Dock paling rewel (memantau jendela). |
+| D5 | Tray (ikon aplikasi latar) dan notifikasi ditunda. Kontrol musik di tahap akhir | Tray paling sulit. Wifi/volume/notifikasi cukup jadi tombol yang membuka panel bawaan Windows. |
+| D6 | Satu proses dengan tiga jendela (bar, launcher, dock) | Satu runtime berarti RAM lebih kecil daripada tiga proses. |
+| D7 | Dikerjakan bersama lewat chat, tanpa Qoder. Andra menjalankan build di PC-nya | Pilihan Andra. |
+| D8 | Kontinuitas antar akun lewat repo GitHub + dokumen di folder `docs/` | Akun gratis bisa kena limit. Pindah akun tidak boleh membuat konteks hilang. |
+| D9 | Explorer tetap berjalan. Taskbar Windows diatur auto-hide oleh Andra, dock kita mengambang di atasnya | Tidak mengganti shell, jauh lebih aman. |
+| D10 | Wallpaper bukan urusan aplikasi. Pakai wallpaper statis dari Windows | Wallpaper Andra diam, tidak perlu fitur sendiri. |
+| D11 | Ikon bar memakai font Segoe MDL2 Assets bawaan Windows 10 | Nol aset tambahan, hemat ukuran. |
+| D12 | Nama kerja: LiteShell | Boleh diganti kapan saja sebelum rilis pertama. |
+
+## Pertanyaan terbuka
+
+| # | Pertanyaan | Kapan diputuskan |
+|---|---|---|
+| Q1 | Hasil `winver` (Edisi LTSC 2019 atau 2021 + nomor build)? Menentukan sampai kapan update keamanan berjalan dan API apa yang aman dipakai | Awal Tahap 0 |
+| Q2 | Sudah ada Visual Studio Build Tools (MSVC)? Kalau belum, pilih pasang MSVC atau pakai target GNU | Tahap 0 |
+| Q3 | Renderer Slint: `software` atau `femtovg` (OpenGL)? Ukur dua-duanya di Tahap 0 | Tahap 0, berdasarkan pengukuran |
+| Q4 | Repo GitHub publik atau privat? Slint punya lisensi sendiri (setahuku GPLv3, royalty-free desktop, atau komersial). Cek ketentuan terbaru di situs/repo Slint dan pilih lisensi repo yang sesuai | Saat repo dibuat |
+| Q5 | Hotkey pembuka launcher (usul: Alt+Space atau Ctrl+Space, karena tombol Win sendirian sulit ditangkap) | Tahap 2 |
+| Q6 | Daftar aplikasi: hanya shortcut Start Menu, atau juga aplikasi UWP? (di LTSC jumlah UWP kecil) | Tahap 2 |
+| Q7 | Foto profil di launcher dan bar: ambil dari akun Windows atau pakai inisial? | Tahap 1/2 |
+| Q8 | Launcher saat tersembunyi: jendela disembunyikan (cepat muncul) atau dihancurkan (RAM lebih kecil)? Ukur | Tahap 2 |

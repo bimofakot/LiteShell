@@ -1,0 +1,71 @@
+# ROADMAP.md
+
+Aturan: satu tahap harus lolos "Selesai bila" sebelum lanjut. Anggaran RAM di bawah adalah TARGET, belum terukur. Ukur dengan `scripts/measure.ps1` (utamakan kolom Private_MB) dan catat hasil nyata di PROGRESS.md.
+
+Pembanding: Seelen UI = 753,2 MB. Target total LiteShell (bar + launcher + dock): di bawah 80 MB.
+
+## Tahap 0 — Fondasi
+
+- [ ] Cek `winver` dan catat hasilnya (Q1).
+- [ ] Pasang Rust (rustup) dan toolchain build (Q2).
+- [ ] Buat repo GitHub, taruh isi folder proyek ini, commit pertama.
+- [ ] `cargo new` dengan Slint, jendela "hello" kecil yang tampil dan bisa ditutup.
+- [ ] Ukur RAM jendela hello dengan renderer `software` dan `femtovg` (Q3). Catat angkanya di PROGRESS.md.
+- [ ] Atur profil rilis: `opt-level = "s"`, `lto = true`, `codegen-units = 1`, `strip = true`.
+
+Selesai bila: `cargo run --release` menampilkan jendela, angka RAM tercatat, renderer terpilih.
+
+## Tahap 1 — Bar atas
+
+Isi (lihat UI-SPEC.md): tombol "Apps Menu" di kiri, di tengah CPU%, tanggal+jam, RAM terpakai/total, di kanan ikon pintasan (wifi, volume, notifikasi, pengaturan cepat) dan nama user.
+
+- [ ] Jendela bar tanpa bingkai, transparan, tidak muncul di taskbar.
+- [ ] Daftarkan sebagai appbar di tepi atas, jendela lain tidak menutupinya (`SHAppBarMessage`).
+- [ ] Lepas appbar saat keluar dan saat panic. Hotkey atau tombol keluar darurat.
+- [ ] Jam, CPU, RAM, nama user, diperbarui lewat timer 1 detik.
+- [ ] Ikon pintasan membuka panel bawaan Windows (wifi, volume, pusat notifikasi). Cara membukanya diverifikasi dulu di PC Andra.
+- [ ] Tangani perubahan resolusi/DPI dan monitor tunggal dulu.
+- [ ] Tombol "Apps Menu" untuk sementara hanya mencatat log (launcher belum ada).
+
+Selesai bila: bar tampil di atas, jendela maksimal tidak menutupnya, keluar dari aplikasi mengembalikan ruang layar, dan pemakaian RAM bar tercatat. Target: di bawah 25 MB.
+
+## Tahap 2 — Launcher
+
+Isi: panel gelap tengah layar, judul "Applications", tombol "All Apps", grid 7 kolom ikon + nama, footer berisi user dan tombol pengaturan, power, layar penuh.
+
+- [ ] Pindai shortcut Start Menu (`%ProgramData%` dan `%AppData%`), tangani `.lnk` lewat `IShellLink`.
+- [ ] Ambil ikon (`IShellItemImageFactory` atau `SHGetFileInfo`), ubah ke RGBA, simpan cache PNG di `%LOCALAPPDATA%\LiteShell\icons\`.
+- [ ] Grid dengan pilihan memakai keyboard (panah, Enter) dan mouse. Pencarian ketik langsung.
+- [ ] Buka lewat tombol "Apps Menu" dan hotkey (Q5). Tutup dengan Esc atau klik di luar.
+- [ ] Tombol power: kunci, tidur, restart, matikan (dengan konfirmasi).
+- [ ] Putuskan sembunyi vs hancurkan jendela (Q8) berdasarkan pengukuran.
+
+Selesai bila: aplikasi bisa dicari dan dibuka dari launcher, ikon muncul benar, buka/tutup terasa cepat. Target total proses: di bawah 50 MB.
+
+## Tahap 3 — Dock
+
+Isi: pil gelap di bawah tengah layar, ikon aplikasi yang di-pin, titik penanda aplikasi aktif, Recycle Bin di ujung kanan.
+
+- [ ] Daftar pin dari `config.toml`.
+- [ ] Pantau jendela terbuka lewat `SetWinEventHook` (bukan polling), saring jendela yang pantas tampil (bukan tool window, tidak cloaked).
+- [ ] Klik: buka aplikasi kalau belum jalan, pulihkan/aktifkan kalau sudah jalan.
+- [ ] Recycle Bin: ikon kosong/isi (`SHQueryRecycleBin`), klik membuka folder.
+- [ ] Sembunyi otomatis saat ada jendela maksimal (opsional, boleh ditunda).
+
+Selesai bila: dock tampil di atas taskbar Windows yang di-auto-hide, penanda aktif akurat saat aplikasi dibuka/ditutup. Target total proses: di bawah 80 MB.
+
+## Tahap 4 — Musik dan polesan
+
+- [ ] Widget musik di dock: judul, sampul, sebelumnya/jeda/berikutnya, lewat API sesi media Windows (`Windows.Media.Control`).
+- [ ] Animasi halus yang murah (jangan ada timer animasi saat idle).
+- [ ] Tema warna lewat `config.toml`.
+
+## Tahap 5 — Pemakaian harian
+
+- [ ] Autostart opt-in dan cara mematikannya.
+- [ ] Build rilis, file `.exe` tunggal, panduan pasang dan hapus di README.
+- [ ] Tinjau ulang pemakaian RAM akhir, bandingkan dengan Seelen, catat di PROGRESS.md.
+
+## Ditunda / mungkin nanti
+
+System tray penuh, notifikasi sendiri, multi-monitor, efek blur (akrilik), pengaturan lewat GUI.

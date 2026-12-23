@@ -1,0 +1,21 @@
+# Default: semua file teks menggunakan LF (standar lintas platform & Linux CI)
+* text=auto eol=lf
+
+# Khusus skrip Windows gunakan CRLF agar tidak bermasalah saat dieksekusi lokal
+*.ps1 text eol=crlf
+*.bat text eol=crlf
+*.cmd text eol=crlf
+
+# Lindungi file biner dari konversi otomatis
+*.png binary
+*.jpg binary
+*.jpeg binary
+*.gif binary
+*.ico binary
+*.webp binary
+*.woff binary
+*.woff2 binary
+*.ttf binary
+*.pdf binary
+*.exe binary
+*.dll binary
