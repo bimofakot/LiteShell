@@ -6,7 +6,9 @@ Perbarui file ini di akhir SETIAP sesi. Entri terbaru di atas.
 
 - Tahap aktif: perencanaan selesai, belum ada kode.
 - Berikutnya: Tahap 0 di ROADMAP.md.
-- Repo GitHub: belum dibuat (Andra akan membuatnya, isi dengan folder proyek ini).
+- Repo GitHub: https://github.com/bimofakot/LiteShell (sudah dibuat, tinggal diisi folder proyek ini).
+- OS: Windows 10 Enterprise LTSC 2021, 21H2, build 19044.7943.
+- Toolchain: Visual Studio Build Tools belum terpasang, `where link.exe` kosong. Rust juga belum dipastikan terpasang. Ini langkah pertama Tahap 0.
 
 ## Pengukuran yang sudah ada
 

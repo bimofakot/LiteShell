@@ -9,7 +9,8 @@ LiteShell (nama kerja, boleh diganti) adalah pengganti Seelen UI yang ringan unt
 
 ## 2. Lingkungan pemilik
 
-- PC: Asus AIO V222UA, RAM 8 GB, Windows 10 Enterprise LTSC (build belum dipastikan, lihat Q1 di DECISIONS.md).
+- PC: Asus AIO V222UA, RAM 8 GB, Windows 10 Enterprise LTSC 2021 (21H2), build 19044.7943.
+- Repo: https://github.com/bimofakot/LiteShell
 - LTSC: tidak ada Microsoft Store dan biasanya tidak ada winget. Installer diunduh manual dari halaman Releases GitHub.
 - Terminal: PowerShell 7 (`pwsh`). Editor: VS Code.
 - Bahasa komunikasi: Indonesia, santai tapi jelas.
