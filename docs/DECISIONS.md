@@ -20,6 +20,7 @@ Format: keputusan, alasan, status. Perubahan keputusan ditambahkan sebagai entri
 | D12 | Nama kerja: LiteShell | Boleh diganti kapan saja sebelum rilis pertama. |
 | D13 | Target OS: Windows 10 Enterprise LTSC 2021 (21H2), build 19044.7943. API Windows 10 sampai 21H2 aman dipakai, termasuk `Windows.Media.Control` | Hasil `winver` Andra, 24 Des 2026. Menjawab Q1. |
 | D14 | Toolchain: Rust target `x86_64-pc-windows-msvc` dengan Visual Studio Build Tools (workload C++ minimal). Target GNU hanya cadangan kalau MSVC bermasalah | Standar Rust di Windows, paling sedikit kejutan dengan Slint dan crate `windows`. Menjawab Q2. Status: Build Tools belum terpasang (`where link.exe` kosong). |
+| D16 | Renderer Slint: `software` (CPU). Femtovg/OpenGL dibuang dari Cargo.toml | Hasil ukur Tahap 0, jendela uji 360x120 px, build rilis: software Private 3,8 MB / Working Set 16,0 MB, femtovg Private 31,8 MB / Working Set 59,2 MB. Menjawab Q3. Syarat: transparansi dan sudut membulat harus tampak benar di Windows 10 (dicek Andra). |
 | D15 | Repo: https://github.com/bimofakot/LiteShell | Dibuat Andra, 24 Des 2026. |
 
 ## Pertanyaan terbuka
@@ -28,7 +29,7 @@ Format: keputusan, alasan, status. Perubahan keputusan ditambahkan sebagai entri
 |---|---|---|
 | Q1 | TERJAWAB, lihat D13 (LTSC 2021, build 19044.7943) | selesai |
 | Q2 | TERJAWAB, lihat D14 (pasang MSVC Build Tools) | selesai |
-| Q3 | Renderer Slint: `software` atau `femtovg` (OpenGL)? Ukur dua-duanya di Tahap 0 | Tahap 0, berdasarkan pengukuran |
+| Q3 | TERJAWAB, lihat D16 (software) | selesai |
 | Q4 | Repo GitHub publik atau privat? Slint punya lisensi sendiri (setahuku GPLv3, royalty-free desktop, atau komersial). Cek ketentuan terbaru di situs/repo Slint dan pilih lisensi repo yang sesuai | Saat repo dibuat |
 | Q5 | Hotkey pembuka launcher (usul: Alt+Space atau Ctrl+Space, karena tombol Win sendirian sulit ditangkap) | Tahap 2 |
 | Q6 | Daftar aplikasi: hanya shortcut Start Menu, atau juga aplikasi UWP? (di LTSC jumlah UWP kecil) | Tahap 2 |

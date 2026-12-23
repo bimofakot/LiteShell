@@ -14,9 +14,10 @@ Perbarui file ini di akhir SETIAP sesi. Entri terbaru di atas.
 
 - [x] Toolchain terpasang di PC Andra: rustc/cargo 1.100.1, MSVC Build Tools (link.exe ada di folder VS 18 BuildTools, tidak ada di PATH global, itu normal karena rustc mencarinya sendiri), Windows SDK 10.0.26100.
 - [x] Proyek uji Slint 1.19.1 dibuat dan lolos `cargo check` + `clippy` di Linux. BELUM pernah dibuild di Windows.
-- [ ] Build dan jalankan di PC Andra.
-- [ ] Ukur RAM renderer `software` vs `femtovg` (lihat cara di bawah), catat di tabel pengukuran.
-- [ ] Putuskan renderer (Q3), buang fitur renderer yang tidak dipakai dari Cargo.toml.
+- [x] Build dan jalankan di PC Andra: berhasil.
+- [x] Ukur RAM renderer: software 3,8 MB private (WS 16,0), femtovg 31,8 MB private (WS 59,2).
+- [x] Putuskan renderer (Q3): software, femtovg dibuang dari Cargo.toml (D16).
+- [ ] Konfirmasi visual: sudut jendela uji tampak transparan (bukan hitam/kotak) di Windows 10. Kalau tidak, rencana transparansi perlu diubah sebelum Tahap 1.
 
 Cara ukur: dua renderer dikompilasi sekaligus. Di PowerShell (buka Developer PowerShell atau PowerShell biasa):
 
@@ -34,7 +35,10 @@ Remove-Item Env:SLINT_BACKEND
 | Hal | Hasil | Sumber |
 |---|---|---|
 | Seelen UI (proses utama + 8 proses WebView2 miliknya) | 753,2 MB total, 627,1 MB dari WebView2, CPU 0% idle | Skrip `top` milik Andra, 24 Des 2026 |
-| LiteShell | belum ada | |
+| LiteShell Tahap 0, jendela uji 360x120, renderer software | Private 3,8 MB, Working Set 16,0 MB, 221 handle | `measure.ps1`, 24 Des 2026 |
+| LiteShell Tahap 0, renderer femtovg (dibuang) | Private 31,8 MB, Working Set 59,2 MB, 357 handle | idem |
+
+Catatan: jendela uji kecil. Jendela bar/launcher yang lebih besar akan menambah buffer layar (sekitar lebar x tinggi x 4 byte per jendela), jadi angka akhir harus diukur ulang tiap tahap.
 
 ## Log sesi
 

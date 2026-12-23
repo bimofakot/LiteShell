@@ -6,15 +6,12 @@ description = "Bar atas, launcher, dan dock ringan untuk Windows 10, tanpa webvi
 publish = false
 
 [dependencies]
-# Tahap 0: dua renderer dikompilasi sekaligus supaya bisa dibandingkan tanpa
-# kompilasi ulang (pilih lewat variabel lingkungan SLINT_BACKEND).
-# Setelah renderer terpilih, fitur yang tidak dipakai dibuang.
+# Renderer: software (keputusan D16, hasil ukur Tahap 0: 3,8 MB vs 31,8 MB femtovg).
 slint = { version = "1.19", default-features = false, features = [
     "std",
     "compat-1-2",
     "backend-winit",
     "renderer-software",
-    "renderer-femtovg",
 ] }
 
 [build-dependencies]
