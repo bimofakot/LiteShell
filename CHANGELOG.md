@@ -39,7 +39,13 @@ Perbaikan keamanan skrip CI, perapihan alur CI dan rilis, dan penyederhanaan pan
 
 ### Diperbaiki
 - Temuan SonarCloud pada skrip CI: argumen versi, path berkas, dan program yang dijalankan kini divalidasi
-  (path harus di dalam folder kerja, versi harus berbentuk semver, program dibatasi `cargo`, `python`, `gh`).
+  (path harus di dalam folder kerja, versi harus berbentuk semver). Pembungkus langkah CI kini berupa
+  `scripts/ci/step.sh` (bukan Python), dan daftar berkas yang berubah dibaca dari stdin, jadi tidak ada lagi
+  skrip Python yang menjalankan perintah dari argumen.
+- Workflow Release tidak lagi melakukan checkout commit dari event pemicu (temuan "untrusted code from a fork").
+  Ia membaca versi dari `main` dan mencari run CI `main` yang lulus dan punya artefak versi itu.
+- Langkah "Versi punya catatan di CHANGELOG" di CI memanggil skrip yang salah sehingga job `Versi dan skrip`
+  selalu gagal.
 - `report.py` tidak lagi memakai hasil `main()` yang tidak mengembalikan apa pun.
 - README: tautan lencana platform dan Rust kini menuju halaman yang benar.
 

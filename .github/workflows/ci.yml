@@ -47,7 +47,12 @@ jobs:
         env:
           BASE: ${{ github.event_name == 'pull_request' && github.event.pull_request.base.sha || github.event.before }}
           HEAD: ${{ github.sha }}
-        run: python3 scripts/ci/changes.py "${BASE:-0}" "$HEAD"
+        run: |
+          if [ -n "$BASE" ] && git cat-file -e "$BASE^{commit}" 2>/dev/null; then
+            git diff --name-only "$BASE" "$HEAD" -- | python3 scripts/ci/changes.py
+          else
+            python3 scripts/ci/changes.py --all
+          fi
 
   meta:
     name: Versi dan skrip
@@ -61,11 +66,11 @@ jobs:
 
       - name: Versi punya catatan di CHANGELOG
         run: |
-          version="$(python3 scripts/ci/verify.py scripts/ci/version.py)"
-          python3 scripts/ci/step.py versi -- python3 scripts/ci/release_notes.py "$version" --out .ci-logs/notes.md
+          version="$(python3 scripts/ci/version.py)"
+          bash scripts/ci/step.sh versi -- python3 scripts/ci/release_notes.py "$version" --out .ci-logs/notes.md
 
       - name: Skrip CI valid
-        run: python3 scripts/ci/step.py skrip -- python3 -m py_compile scripts/ci/*.py
+        run: bash scripts/ci/step.sh skrip -- python3 -m py_compile scripts/ci/*.py
 
       - name: Laporan kegagalan
         if: failure()
@@ -92,7 +97,7 @@ jobs:
           components: rustfmt
 
       - name: rustfmt
-        run: python3 scripts/ci/step.py fmt -- cargo fmt --all -- --check
+        run: bash scripts/ci/step.sh fmt -- cargo fmt --all -- --check
 
       - name: Laporan kegagalan
         if: failure()
@@ -126,7 +131,7 @@ jobs:
 
       - name: clippy (peringatan dianggap error)
         shell: bash
-        run: python scripts/ci/step.py clippy -- cargo clippy --all-targets --locked -- -D warnings
+        run: bash scripts/ci/step.sh clippy -- cargo clippy --all-targets --locked -- -D warnings
 
       - name: Laporan kegagalan
         if: failure()
@@ -164,7 +169,7 @@ jobs:
 
       - name: Build rilis
         shell: bash
-        run: python scripts/ci/step.py build -- cargo build --release --locked
+        run: bash scripts/ci/step.sh build -- cargo build --release --locked
 
       - name: Bungkus artefak
         id: pack
@@ -172,7 +177,7 @@ jobs:
         env:
           VERSION: ${{ steps.version.outputs.version }}
         run: |
-          python scripts/ci/step.py bungkus -- python scripts/ci/package.py "$VERSION" target/release/mashell.exe --out dist
+          bash scripts/ci/step.sh bungkus -- python scripts/ci/package.py "$VERSION" target/release/mashell.exe --out dist
           echo "size=$(stat -c%s target/release/mashell.exe)" >> "$GITHUB_OUTPUT"
 
       - name: Unggah artefak

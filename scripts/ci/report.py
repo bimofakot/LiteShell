@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Tulis ringkasan job ke $GITHUB_STEP_SUMMARY.
 
-Bila ada langkah yang gagal (dicatat step.py), ringkasan memuat blok
+Bila ada langkah yang gagal (dicatat step.sh), ringkasan memuat blok
 "Salin ke Claude": konteks + potongan error dalam satu kotak kode.
 
 Pemakaian:
@@ -9,7 +9,6 @@ Pemakaian:
         --row "Versi=0.1.0" --row "Rust=..." [--note "..."]
 """
 import argparse
-import json
 import os
 import pathlib
 import re
@@ -60,8 +59,12 @@ def main() -> None:
     a = ap.parse_args()
 
     env = os.environ.get
-    failed_file = LOGS / "FAILED.json"
-    failed = json.loads(failed_file.read_text("utf-8")) if failed_file.exists() else None
+    failed_file = LOGS / "FAILED"
+    failed = None
+    if failed_file.exists():
+        parts = failed_file.read_text("utf-8").splitlines()
+        if len(parts) >= 3:
+            failed = {"step": parts[0], "cmd": parts[1], "code": parts[2]}
     job_ok = env("JOB_STATUS", "success") == "success" and not failed
 
     repo = env("GITHUB_REPOSITORY", "?")

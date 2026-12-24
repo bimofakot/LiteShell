@@ -1,10 +1,11 @@
 name: Release
 
 # Rilis otomatis tanpa build ulang:
-#   1. CI di main selesai dan lulus (workflow_run).
-#   2. plan: baca versi di Cargo.toml. Tag vX.Y.Z belum ada dan artefak CI tersedia -> lanjut.
-#      Selain itu dilewati (cepat, murah) dan alasannya ditulis di ringkasan.
-#   3. publish: unduh artefak dari run CI yang sama, cek SHA-256, buat tag dan GitHub Release.
+#   1. CI di main selesai dan lulus (workflow_run), atau dijalankan manual.
+#   2. plan: baca versi di Cargo.toml (cabang main). Bila tag vX.Y.Z belum ada, cari run CI main yang
+#      lulus dan punya artefak versi itu. Ketemu -> lanjut. Selain itu dilewati (cepat, murah) dan
+#      alasannya ditulis di ringkasan. Kode dari event/fork tidak pernah di-checkout atau dijalankan.
+#   3. publish: unduh artefak dari run CI tadi, cek SHA-256, buat tag dan GitHub Release.
 # Versi stabil terbit sebagai rilis biasa (Latest). Versi dengan akhiran (0.2.0-rc.1) ditandai pra-rilis.
 on:
   workflow_run:
@@ -40,35 +41,33 @@ jobs:
       sha: ${{ steps.plan.outputs.sha }}
       run_id: ${{ steps.plan.outputs.run_id }}
     steps:
-      - name: Checkout commit yang lulus CI
+      - name: Checkout main
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
-          ref: ${{ github.event.workflow_run.head_sha || github.sha }}
           persist-credentials: false
 
       - name: Putuskan
         id: plan
         env:
           GH_TOKEN: ${{ github.token }}
-          CI_RUN_ID: ${{ github.event.workflow_run.id }}
         run: |
-          sha="$(git rev-parse HEAD)"
           version="$(python3 scripts/ci/version.py)"
           tag="v$version"
-          run_id="$CI_RUN_ID"
-          if [ -z "$run_id" ]; then
-            run_id="$(gh run list --workflow ci.yml --commit "$sha" --status success --json databaseId --jq '.[0].databaseId // empty')"
-          fi
+          art="mashell-$version-windows-x64"
           release=false
+          run_id=""
+          sha=""
           reason=""
           if gh api "repos/$GH_REPO/git/ref/tags/$tag" > /dev/null 2>&1; then
             reason="Tag $tag sudah ada, jadi tidak ada rilis baru. Untuk merilis, naikkan version di Cargo.toml dan tambahkan bagian versinya di CHANGELOG.md."
-          elif [ -z "$run_id" ]; then
-            reason="Tidak ada run CI yang lulus untuk commit ${sha::7}, jadi tidak ada artefak untuk dirilis."
           else
-            count="$(gh api "repos/$GH_REPO/actions/runs/$run_id/artifacts" --jq "[.artifacts[] | select(.name == \"mashell-$version-windows-x64\" and (.expired | not))] | length")"
-            if [ "$count" = "0" ]; then
-              reason="Run CI ini tidak membangun artefak (perubahan hanya dokumen) atau artefaknya sudah kedaluwarsa. Dorong perubahan kode atau jalankan ulang CI, lalu rilis akan lanjut."
+            # Cari run CI di main yang lulus dan membangun artefak versi ini.
+            while read -r id head; do
+              count="$(gh api "repos/$GH_REPO/actions/runs/$id/artifacts" --jq "[.artifacts[] | select(.name == \"$art\" and (.expired | not))] | length")"
+              if [ "$count" != "0" ]; then run_id="$id"; sha="$head"; break; fi
+            done < <(gh run list --workflow ci.yml --branch main --event push --status success --limit 30 --json databaseId,headSha --jq '.[] | "\(.databaseId) \(.headSha)"')
+            if [ -z "$run_id" ]; then
+              reason="Belum ada run CI yang lulus dan membangun artefak untuk versi $version (atau artefaknya sudah kedaluwarsa). Dorong perubahan kode atau jalankan ulang CI, lalu rilis akan lanjut."
             else
               release=true
             fi
@@ -84,7 +83,7 @@ jobs:
             if [ "$release" = "true" ]; then
               echo "## Rilis direncanakan: \`$tag\`"
               echo
-              echo "Versi \`$version\` belum punya tag, artefak CI tersedia. Lanjut ke tahap publish."
+              echo "Versi \`$version\` belum punya tag. Artefak dari run CI \`$run_id\` (commit \`${sha::7}\`) dipakai. Lanjut ke tahap publish."
             else
               echo "## Rilis dilewati"
               echo
@@ -104,10 +103,9 @@ jobs:
       contents: write
       actions: read
     steps:
-      - name: Checkout commit yang dirilis
+      - name: Checkout main
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
-          ref: ${{ needs.plan.outputs.sha }}
           persist-credentials: false
 
       - name: Unduh artefak dari run CI
@@ -119,12 +117,12 @@ jobs:
           path: dist
 
       - name: Cek SHA-256
-        run: python3 scripts/ci/step.py sha -- python3 scripts/ci/verify.py dist
+        run: bash scripts/ci/step.sh sha -- python3 scripts/ci/verify.py dist
 
       - name: Catatan rilis dari CHANGELOG
         env:
           VERSION: ${{ needs.plan.outputs.version }}
-        run: python3 scripts/ci/step.py catatan -- python3 scripts/ci/release_notes.py "$VERSION" --out notes.md
+        run: bash scripts/ci/step.sh catatan -- python3 scripts/ci/release_notes.py "$VERSION" --out notes.md
 
       - name: Susun isi rilis
         env:
@@ -161,7 +159,7 @@ jobs:
             *-*) flags+=(--prerelease) ;;
             *) flags+=(--latest) ;;
           esac
-          python3 scripts/ci/step.py terbit -- gh release create "$TAG" \
+          bash scripts/ci/step.sh terbit -- gh release create "$TAG" \
             "dist/mashell-$VERSION-windows-x64.zip" \
             "dist/mashell-$VERSION-windows-x64.zip.sha256" \
             --target "$SHA_COMMIT" \
