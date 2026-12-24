@@ -26,7 +26,7 @@ jobs:
     timeout-minutes: 30
     steps:
       - name: Checkout
-        uses: actions/checkout@v6
+        uses: actions/checkout@v7
 
       - name: Pasang Rust stable
         uses: dtolnay/rust-toolchain@stable
@@ -61,7 +61,7 @@ jobs:
           echo "size=$(stat -c%s target/release/mashell.exe)" >> "$GITHUB_OUTPUT"
 
       - name: Unggah artefak
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: mashell-${{ steps.version.outputs.version }}-windows-x64
           path: dist/*
