@@ -1,0 +1,71 @@
+name: Laporan bug
+description: Ada yang tidak berjalan seperti seharusnya
+title: "[Bug] "
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Terima kasih sudah melapor. Makin lengkap datanya, makin cepat diperbaiki.
+  - type: input
+    id: version
+    attributes:
+      label: Versi LiteShell
+      description: Ada di baris pertama log (`LiteShell vX.Y.Z mulai`) atau nama file zip rilis.
+      placeholder: "0.1.0"
+    validations:
+      required: true
+  - type: input
+    id: windows
+    attributes:
+      label: Versi Windows
+      description: Tekan Win+R, ketik `winver`.
+      placeholder: "Windows 10 Enterprise LTSC 21H2, build 19044.xxxx"
+    validations:
+      required: true
+  - type: input
+    id: display
+    attributes:
+      label: Layar
+      description: Resolusi, skala (DPI), dan jumlah monitor.
+      placeholder: "1920x1080, 100%, satu monitor"
+  - type: textarea
+    id: what
+    attributes:
+      label: Apa yang terjadi
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: Yang diharapkan
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Langkah untuk mengulang
+      placeholder: |
+        1. Jalankan liteshell.exe
+        2. ...
+    validations:
+      required: true
+  - type: textarea
+    id: log
+    attributes:
+      label: Isi log
+      description: "Jalankan di PowerShell: `Get-Content \"$env:LOCALAPPDATA\\LiteShell\\liteshell.log\" -Tail 40`"
+      render: text
+  - type: textarea
+    id: memory
+    attributes:
+      label: Pemakaian memori (opsional)
+      description: Keluaran `pwsh scripts/measure.ps1`, bila masalahnya soal RAM atau CPU.
+      render: text
+  - type: checkboxes
+    id: checks
+    attributes:
+      label: Sebelum mengirim
+      options:
+        - label: Saya sudah mencari di issue yang ada dan tidak menemukan laporan yang sama.
+          required: true

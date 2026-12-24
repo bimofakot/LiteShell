@@ -1,0 +1,5 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Laporan keamanan (privat)
+    url: https://github.com/bimofakot/LiteShell/security/advisories/new
+    about: Untuk celah keamanan, jangan buat issue publik. Gunakan laporan privat ini.

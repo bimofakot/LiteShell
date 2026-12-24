@@ -58,6 +58,13 @@ Sebut juga batasan atau hal yang sengaja ditunda kalau ada.
 
 Tipe: `feat`, `fix`, `refactor`, `docs`, `chore`, `perf`, `test`. Lingkup contoh: `bar`, `launcher`, `dock`, `win`, `build`, `docs`.
 
+## 5b. Versi, catatan perubahan, dan rilis
+
+- Versi ada di `Cargo.toml` (Semantic Versioning). **Jangan buru-buru menaikkan MINOR (`0.x.0`).** Perbaikan dan penambahan kecil menaikkan PATCH (`0.1.x`). MINOR hanya untuk kemampuan besar yang utuh dan stabil, atau perubahan yang memutus perilaku lama. `1.0.0` bila sudah stabil. Tabel lengkap ada di atas `CHANGELOG.md`.
+- Setiap perubahan dicatat di `CHANGELOG.md` (bagian `[Belum dirilis]` dulu). Perbarui bersamaan dengan commit.
+- Merilis: naikkan versi di `Cargo.toml`, jalankan `cargo check` agar `Cargo.lock` ikut, pindahkan catatan ke bagian versi baru di `CHANGELOG.md`, commit, dorong ke `main`. Workflow `release.yml` membuat tag `vX.Y.Z` dan GitHub Release otomatis (pre-release selama 0.x). Jangan membuat tag manual.
+- Untuk serah terima antar sesi/akun, lihat `docs/HANDOFF.md`.
+
 ## 6. Gaya kode
 
 - `cargo fmt` dan `cargo clippy` bersih sebelum commit.

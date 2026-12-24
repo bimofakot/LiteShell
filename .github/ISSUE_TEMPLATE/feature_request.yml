@@ -1,0 +1,46 @@
+name: Usulan fitur
+description: Ide untuk LiteShell
+title: "[Fitur] "
+labels: ["enhancement"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        LiteShell sengaja kecil dan ringan. Usulan akan dinilai juga dari dampaknya ke RAM, CPU, dan kerumitan.
+        Cek dulu `docs/ROADMAP.md`, mungkin sudah direncanakan.
+  - type: textarea
+    id: problem
+    attributes:
+      label: Masalah yang ingin diselesaikan
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: Usulan
+    validations:
+      required: true
+  - type: textarea
+    id: alternatives
+    attributes:
+      label: Alternatif yang sudah dipikirkan
+  - type: dropdown
+    id: area
+    attributes:
+      label: Bagian
+      options:
+        - Bar atas
+        - Launcher
+        - Dock
+        - Musik / media
+        - Pengaturan dan konfigurasi
+        - Lainnya
+    validations:
+      required: true
+  - type: checkboxes
+    id: checks
+    attributes:
+      label: Sebelum mengirim
+      options:
+        - label: Saya paham fitur ini tidak boleh memakai webview/Electron dan harus tetap ringan.
+          required: true

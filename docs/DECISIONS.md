@@ -24,7 +24,9 @@ Format: keputusan, alasan, status. Perubahan keputusan ditambahkan sebagai entri
 | D17 | Tahap 1: tombol "×" kecil di kiri bar = keluar, hotkey darurat Ctrl+Alt+Q (thread sendiri). Callback pesan appbar (fullscreen, perubahan resolusi) ditunda | Menjaga Tahap 1 kecil dan bisa diuji. Tombol kiri di screenshot aslinya belum diketahui fungsinya. |
 | D18 | Launcher: hotkey Alt+Space, daftar dari shortcut Start Menu saja (tanpa UWP), ditutup lewat Esc atau saat kehilangan fokus (dipantau timer 250 ms hanya selagi terbuka), jendela di-hide bukan dihancurkan, cache ikon disk ditunda | Menjawab Q5, Q6, sebagian Q8. Menjaga Tahap 2 kecil. Dicatat sebelum ada pengukuran RAM, bisa berubah. |
 | D19 | Perilaku ikon bar dari hasil uji Tahap 1 diterima apa adanya untuk saat ini. Ide lanjutan di backlog: slider volume sendiri (Core Audio), halaman pengaturan LiteShell untuk ikon gear, flyout yang bisa di-toggle | Panel Windows dibuka lewat URI sehingga tidak bisa dikontrol penutupannya. |
-| D20 | Pemindaian ikon dipindah ke proses anak (`liteshell --build-cache`) yang menulis `%LOCALAPPDATA%\LiteShell\apps.cache` lalu keluar. Proses utama hanya membaca cache. Cache dianggap basi setelah 6 jam. Warna launcher ditulis eksplisit dan Palette dipaksa dark | Uji Tahap 2: RAM naik dari 3,4 ke 40,1 MB private, dugaan kuat dari ekstensi shell yang dimuat saat mengambil ikon di proses utama. Light mode Windows membuat teks default hitam. Dugaan belum terbukti, perlu diukur ulang. |
+| D20 | Pemindaian ikon dipindah ke proses anak (`liteshell --build-cache`) yang menulis `%LOCALAPPDATA%\LiteShell\apps.cache` lalu keluar. Proses utama hanya membaca cache. Cache dianggap basi setelah 6 jam. Warna launcher ditulis eksplisit dan Palette dipaksa dark | Uji Tahap 2: RAM naik dari 3,4 ke 40,1 MB private, dugaan kuat dari ekstensi shell yang dimuat saat mengambil ikon di proses utama. Light mode Windows membuat teks default hitam. TERBUKTI pada uji putaran 2: Private turun dari 40,1 ke 11,1 MB. |
+| D21 | Versi tidak diburu. Mulai 0.1.0 (bar + launcher). PATCH sering, MINOR hanya untuk kemampuan besar yang utuh dan stabil atau perubahan yang memutus perilaku, 1.0.0 saat stabil. Tahap tidak otomatis berarti naik MINOR. `CHANGELOG.md` format Keep a Changelog berbahasa Indonesia | Permintaan Andra, 24 Des 2026 (menggantikan aturan awal "Tahap N = 0.N.x"). |
+| D22 | Lisensi repo: GPL-3.0-only (sesuai opsi GPLv3 Slint). Rilis dibuat otomatis oleh `release.yml` saat versi di `Cargo.toml` naik, pre-release selama 0.x | Dipilih Claude, boleh diubah Andra sebelum rilis pertama. Menjawab Q4 untuk lisensi. |
 | D15 | Repo: https://github.com/bimofakot/LiteShell | Dibuat Andra, 24 Des 2026. |
 
 ## Pertanyaan terbuka
@@ -34,7 +36,7 @@ Format: keputusan, alasan, status. Perubahan keputusan ditambahkan sebagai entri
 | Q1 | TERJAWAB, lihat D13 (LTSC 2021, build 19044.7943) | selesai |
 | Q2 | TERJAWAB, lihat D14 (pasang MSVC Build Tools) | selesai |
 | Q3 | TERJAWAB, lihat D16 (software) | selesai |
-| Q4 | Repo GitHub publik atau privat? Slint punya lisensi sendiri (setahuku GPLv3, royalty-free desktop, atau komersial). Cek ketentuan terbaru di situs/repo Slint dan pilih lisensi repo yang sesuai | Saat repo dibuat |
+| Q4 | LISENSI TERJAWAB (D22). Publik atau privat? Dulu:  Slint punya lisensi sendiri (setahuku GPLv3, royalty-free desktop, atau komersial). Cek ketentuan terbaru di situs/repo Slint dan pilih lisensi repo yang sesuai | Saat repo dibuat |
 | Q5 | TERJAWAB, lihat D18 | selesai |
 | Q6 | TERJAWAB untuk v1, lihat D18 | selesai |
 | Q7 | Foto profil di launcher dan bar: ambil dari akun Windows atau pakai inisial? | Tahap 1/2 |

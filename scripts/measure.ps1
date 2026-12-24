@@ -1,4 +1,4 @@
-# Mengukur pemakaian RAM dan CPU proses LiteShell.
+﻿# Mengukur pemakaian RAM dan CPU proses LiteShell.
 # Pemakaian: pwsh scripts/measure.ps1 [namaProses]
 # Utamakan kolom Private_MB (Working Set bisa menghitung memori bersama).
 param([string]$Name = 'liteshell')

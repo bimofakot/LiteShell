@@ -5,7 +5,10 @@ Perbarui file ini di akhir SETIAP sesi. Entri terbaru di atas.
 ## Status sekarang
 
 - Tahap 1 (bar atas): LULUS UJI di PC Andra, 24 Des 2026.
-- Tahap 2 (launcher): diuji Andra 24 Des 2026, sebagian lulus. Perbaikan putaran 2 sudah ditulis (lihat log sesi), menunggu uji ulang.
+- Tahap 2 (launcher): LULUS UJI putaran 2, 24 Des 2026. Versi **0.1.0** (bar + launcher, versi tidak diburu, lihat D21). Sisa kecil: tanda × sudah digeser ke tengah, menunggu konfirmasi visual Andra.
+- Infrastruktur repo (CI, rilis otomatis, template, LICENSE, SECURITY, CONTRIBUTING) ditulis 24 Des 2026, belum pernah berjalan di GitHub. Dorongan pertama yang menyentuh `Cargo.toml` akan membuat pre-release v0.1.0. CI bisa gagal di clippy karena kode Windows belum pernah di-lint di Windows.
+- Ganti akun Claude: baca `docs/HANDOFF.md`.
+- Berikutnya: Tahap 3 (dock). Pola yang bisa dipakai ulang: jendela Slint tanpa bingkai + `win::window::set_tool_window` + timer pemantau di `launcher.rs`.
 - Aturan Andra: kalau ada error di tahap sebelumnya ia lapor dulu dan tidak menjalankan tahap berikutnya. Tahap 0 selesai dan terkonfirmasi (software renderer, transparansi dan sudut membulat benar di Windows 10).
 - Kode Tahap 1 sudah ditulis dan lolos check di Linux (UI + logika). Modul `src/win/*` lolos type-check terhadap crate `windows` 0.101 lewat probe terpisah, TAPI belum pernah dijalankan di Windows. Menunggu uji Andra.
 - Berikutnya: uji Tahap 1 di PC, perbaiki yang meleset, ukur RAM, lalu Tahap 2.
@@ -61,6 +64,7 @@ Remove-Item Env:SLINT_BACKEND
 | Hal | Hasil | Sumber |
 |---|---|---|
 | Seelen UI (proses utama + 8 proses WebView2 miliknya) | 753,2 MB total, 627,1 MB dari WebView2, CPU 0% idle | Skrip `top` milik Andra, 24 Des 2026 |
+| LiteShell Tahap 2 putaran 2 (cache ikon via proses anak): sebelum / terbuka / setelah 10x buka-tutup | Private 11,10 / 11,20 / 11,30 MB, Working Set 26,60 / 30,70 / 31,00 MB, 311 handle | `measure.ps1`, 24 Des 2026 |
 | LiteShell Tahap 2 putaran 1 (launcher, pindai ikon di proses utama), setelah dibuka | Private 40,10 MB, Working Set 57,30 MB, 425 handle, CPU 10,2 s | `measure.ps1`, 24 Des 2026 |
 | LiteShell Tahap 1, bar atas berjalan (build rilis) | Private 3,40 MB, Working Set 15,20 MB, 226 handle | `measure.ps1`, 24 Des 2026 |
 | LiteShell Tahap 0, jendela uji 360x120, renderer software | Private 3,8 MB, Working Set 16,0 MB, 221 handle | `measure.ps1`, 24 Des 2026 |

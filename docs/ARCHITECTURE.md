@@ -9,45 +9,46 @@ Dokumen ini rancangan awal. Bagian yang bertanda (verifikasi) harus dicek ke dok
 3. Semua panggilan Win32/COM tinggal di modul `win/`. UI hanya menerima data bersih lewat struct Rust.
 4. Pemisahan logika dari UI itu asuransi: kalau Slint terlalu boros RAM, hanya folder `ui/` dan `app.rs` yang perlu ditulis ulang.
 
-## Struktur folder (rencana)
+## Struktur folder
+
+Yang bertanda (rencana) belum ada.
 
 ```
 liteshell/
-├─ Cargo.toml
+├─ Cargo.toml / Cargo.lock
 ├─ build.rs                 # kompilasi file .slint
-├─ config.example.toml
 ├─ src/
-│  ├─ main.rs               # titik masuk, panic hook, buat jendela
-│  ├─ app.rs                # perekat: hubungkan data sistem ke UI
-│  ├─ config.rs             # baca config.toml (pin dock, tema, hotkey)
+│  ├─ main.rs               # titik masuk, panic hook, bar, timer statistik, --build-cache
+│  ├─ launcher.rs           # kontrol launcher: buat, tampil/sembunyi, cache, pencarian
+│  ├─ appcache.rs           # format cache aplikasi (apps.cache, magic LSAC1)
+│  ├─ handle.rs             # ambil HWND dari jendela Slint
 │  ├─ log.rs                # log sederhana ke file
-│  ├─ core/                 # logika murni, tanpa Win32 dan tanpa UI
-│  │  ├─ apps.rs            # model daftar aplikasi, pencarian
-│  │  └─ dock.rs            # model item dock (pin + berjalan)
+│  ├─ config.rs             # (rencana) baca config.toml
 │  └─ win/                  # semua unsafe dan Win32 di sini
 │     ├─ appbar.rs          # SHAppBarMessage, ABM_NEW/QUERYPOS/SETPOS/REMOVE
 │     ├─ sysinfo.rs         # GetSystemTimes (CPU), GlobalMemoryStatusEx (RAM)
-│     ├─ shortcuts.rs       # pindai Start Menu, resolusi .lnk
-│     ├─ icons.rs           # ikon -> RGBA -> cache PNG
-│     ├─ windows_watch.rs   # SetWinEventHook, EnumWindows, filter jendela
-│     ├─ media.rs           # sesi media (Tahap 4)
+│     ├─ shortcuts.rs       # pindai Start Menu dan ambil ikon
+│     ├─ window.rs          # gaya jendela tool-window, fokus
 │     ├─ power.rs           # kunci, tidur, restart, matikan
-│     ├─ hotkey.rs          # RegisterHotKey
-│     └─ shell_open.rs      # buka panel Windows, Recycle Bin, aplikasi
+│     ├─ hotkey.rs          # RegisterHotKey di thread sendiri
+│     ├─ shell.rs           # buka panel Windows dan aplikasi
+│     ├─ stub.rs            # pengganti non-Windows agar bisa cargo check di Linux
+│     ├─ windows_watch.rs   # (rencana, Tahap 3) SetWinEventHook, filter jendela
+│     └─ media.rs           # (rencana, Tahap 4) sesi media
 ├─ ui/
-│  ├─ theme.slint           # warna, radius, font, ukuran
+│  ├─ app.slint             # titik masuk, mengekspor Bar dan Launcher
 │  ├─ bar.slint
 │  ├─ launcher.slint
-│  ├─ dock.slint
-│  └─ components/           # tombol pil, sel aplikasi, ikon font
+│  └─ dock.slint            # (rencana, Tahap 3)
 ├─ docs/
-└─ scripts/measure.ps1
+├─ scripts/                 # measure.ps1, handoff.ps1, ci/*.py
+└─ .github/                 # workflow CI dan rilis, template, dependabot
 ```
 
 ## Aliran data
 
 - `win/sysinfo` dibaca timer 1 detik di UI thread (murah) → `app.rs` → properti Slint bar.
-- `win/shortcuts` + `win/icons` berjalan di thread latar saat launcher pertama dibuka atau saat startup → hasil dikirim ke UI lewat `slint::invoke_from_event_loop` → `core/apps`.
+- `win/shortcuts` + `win/icons` berjalan di thread latar saat launcher pertama dibuka atau saat startup → hasil dikirim ke UI lewat `slint::invoke_from_event_loop` → `launcher.rs`.
 - `win/windows_watch` memasang `SetWinEventHook` (foreground, create/destroy/name-change). Hook jenis out-of-context butuh message loop pada thread pemasangnya, jadi dipasang di UI thread yang sudah memompa pesan (verifikasi). Callback hanya menandai "perlu refresh", pembaruan model dilakukan di luar callback.
 - Klik di UI → `app.rs` → fungsi `win/*` (buka aplikasi, aktifkan jendela, kontrol media).
 

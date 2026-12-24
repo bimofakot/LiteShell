@@ -1,0 +1,98 @@
+name: CI
+
+# Memeriksa setiap push ke main dan setiap pull request:
+# format, lint, build rilis, dan konsistensi versi dengan CHANGELOG.
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  CARGO_TERM_COLOR: always
+
+jobs:
+  build:
+    name: Build & lint (Windows)
+    runs-on: windows-latest
+    timeout-minutes: 30
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v6
+
+      - name: Pasang Rust stable
+        uses: dtolnay/rust-toolchain@stable
+        with:
+          components: rustfmt, clippy
+
+      - name: Cache dependensi
+        uses: Swatinem/rust-cache@v2
+
+      - name: Versi dan CHANGELOG konsisten
+        id: version
+        shell: bash
+        run: |
+          version="$(python scripts/ci/version.py)"
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+          python scripts/ci/release_notes.py "$version" > /dev/null
+
+      - name: Format (rustfmt)
+        run: cargo fmt --all -- --check
+
+      - name: Lint (clippy)
+        run: cargo clippy --all-targets --locked -- -D warnings
+
+      - name: Build rilis
+        run: cargo build --release --locked
+
+      - name: Bungkus artefak
+        id: pack
+        shell: bash
+        run: |
+          python scripts/ci/package.py "${{ steps.version.outputs.version }}" target/release/liteshell.exe --out dist
+          echo "size=$(stat -c%s target/release/liteshell.exe)" >> "$GITHUB_OUTPUT"
+
+      - name: Unggah artefak
+        uses: actions/upload-artifact@v4
+        with:
+          name: liteshell-${{ steps.version.outputs.version }}-windows-x64
+          path: dist/*
+          retention-days: 14
+
+      - name: Ringkasan
+        if: always()
+        shell: bash
+        env:
+          VERSION: ${{ steps.version.outputs.version }}
+          SIZE: ${{ steps.pack.outputs.size }}
+          STATUS: ${{ job.status }}
+        run: |
+          {
+            echo "## LiteShell CI"
+            echo
+            if [ "$STATUS" = "success" ]; then
+              echo "**Hasil: lulus**"
+            else
+              echo "**Hasil: gagal.** Buka langkah yang merah di atas untuk detailnya."
+            fi
+            echo
+            echo "| Item | Nilai |"
+            echo "|---|---|"
+            echo "| Versi di Cargo.toml | \`${VERSION:-?}\` |"
+            echo "| Commit | \`${GITHUB_SHA::7}\` |"
+            echo "| Rust | \`$(rustc --version)\` |"
+            if [ -n "$SIZE" ]; then
+              echo "| Ukuran liteshell.exe | $((SIZE / 1024)) KB |"
+            fi
+            echo
+            echo "Pemeriksaan: rustfmt, clippy (peringatan dianggap error), build rilis dengan \`--locked\`, dan bagian versi di CHANGELOG.md."
+            echo "Artefak build tersedia 14 hari di bagian *Artifacts* halaman ini."
+          } >> "$GITHUB_STEP_SUMMARY"

@@ -3,3 +3,7 @@
 *.log
 .vs/
 .idea/
+
+# Paket serah terima dan hasil bungkus lokal
+handoff-pack.md
+/dist

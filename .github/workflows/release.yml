@@ -1,0 +1,168 @@
+name: Release
+
+# Rilis otomatis: bila versi di Cargo.toml naik dan tag vX.Y.Z belum ada,
+# build rilis dibuat, tag dibuat, dan GitHub Release terbit dengan catatan
+# dari bagian yang sama di CHANGELOG.md.
+on:
+  push:
+    branches: [main]
+    paths: [Cargo.toml]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: release
+  cancel-in-progress: false
+
+env:
+  CARGO_TERM_COLOR: always
+
+jobs:
+  release:
+    name: Rilis bila versi naik
+    runs-on: windows-latest
+    timeout-minutes: 30
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v6
+        with:
+          fetch-depth: 0
+
+      - name: Baca versi dan cek tag
+        id: ver
+        shell: bash
+        run: |
+          version="$(python scripts/ci/version.py)"
+          tag="v$version"
+          git fetch --tags --quiet
+          if git rev-parse -q --verify "refs/tags/$tag" > /dev/null; then
+            exists=true
+          else
+            exists=false
+          fi
+          {
+            echo "version=$version"
+            echo "tag=$tag"
+            echo "exists=$exists"
+          } >> "$GITHUB_OUTPUT"
+
+      - name: Lewati (versi sudah dirilis)
+        if: steps.ver.outputs.exists == 'true'
+        shell: bash
+        env:
+          TAG: ${{ steps.ver.outputs.tag }}
+        run: |
+          {
+            echo "## Rilis dilewati"
+            echo
+            echo "Tag \`$TAG\` sudah ada, jadi tidak ada rilis baru."
+            echo "Untuk merilis, naikkan \`version\` di Cargo.toml dan tambahkan bagian versinya di CHANGELOG.md."
+          } >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Catatan rilis dari CHANGELOG
+        if: steps.ver.outputs.exists == 'false'
+        shell: bash
+        env:
+          VERSION: ${{ steps.ver.outputs.version }}
+        run: python scripts/ci/release_notes.py "$VERSION" --out notes.md
+
+      - name: Pasang Rust stable
+        if: steps.ver.outputs.exists == 'false'
+        uses: dtolnay/rust-toolchain@stable
+        with:
+          components: rustfmt, clippy
+
+      - name: Cache dependensi
+        if: steps.ver.outputs.exists == 'false'
+        uses: Swatinem/rust-cache@v2
+
+      - name: Format dan lint
+        if: steps.ver.outputs.exists == 'false'
+        run: |
+          cargo fmt --all -- --check
+          cargo clippy --all-targets --locked -- -D warnings
+
+      - name: Build rilis
+        if: steps.ver.outputs.exists == 'false'
+        run: cargo build --release --locked
+
+      - name: Bungkus
+        id: pack
+        if: steps.ver.outputs.exists == 'false'
+        shell: bash
+        env:
+          VERSION: ${{ steps.ver.outputs.version }}
+        run: |
+          python scripts/ci/package.py "$VERSION" target/release/liteshell.exe --out dist
+          echo "sha=$(cut -d' ' -f1 dist/liteshell-$VERSION-windows-x64.zip.sha256)" >> "$GITHUB_OUTPUT"
+          echo "size=$(stat -c%s target/release/liteshell.exe)" >> "$GITHUB_OUTPUT"
+
+      - name: Susun isi rilis
+        if: steps.ver.outputs.exists == 'false'
+        shell: bash
+        env:
+          VERSION: ${{ steps.ver.outputs.version }}
+          SHA: ${{ steps.pack.outputs.sha }}
+        run: |
+          {
+            cat notes.md
+            echo
+            echo "---"
+            echo
+            echo "### Cara pakai"
+            echo
+            echo "1. Unduh \`liteshell-$VERSION-windows-x64.zip\` di bawah, lalu ekstrak."
+            echo "2. Jalankan \`liteshell.exe\`. Tidak perlu hak admin dan tidak ada installer."
+            echo "3. Keluar lewat tombol × di bar atau Ctrl+Alt+Q."
+            echo
+            echo "Disarankan mengatur taskbar Windows ke sembunyi otomatis agar tidak tumpang tindih dengan bar."
+            echo
+            echo "SHA-256 zip: \`$SHA\`"
+          } > release-body.md
+
+      - name: Terbitkan rilis
+        if: steps.ver.outputs.exists == 'false'
+        shell: bash
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          VERSION: ${{ steps.ver.outputs.version }}
+          TAG: ${{ steps.ver.outputs.tag }}
+        run: |
+          flags=()
+          # Selama versi masih 0.x, tandai sebagai pra-rilis.
+          case "$VERSION" in 0.*) flags+=(--prerelease) ;; esac
+          gh release create "$TAG" \
+            "dist/liteshell-$VERSION-windows-x64.zip" \
+            "dist/liteshell-$VERSION-windows-x64.zip.sha256" \
+            --target "$GITHUB_SHA" \
+            --title "LiteShell $TAG" \
+            --notes-file release-body.md \
+            "${flags[@]}"
+
+      - name: Ringkasan
+        if: steps.ver.outputs.exists == 'false' && success()
+        shell: bash
+        env:
+          VERSION: ${{ steps.ver.outputs.version }}
+          TAG: ${{ steps.ver.outputs.tag }}
+          SHA: ${{ steps.pack.outputs.sha }}
+          SIZE: ${{ steps.pack.outputs.size }}
+        run: |
+          {
+            echo "## Rilis terbit: LiteShell $TAG"
+            echo
+            echo "| Item | Nilai |"
+            echo "|---|---|"
+            echo "| Versi | \`$VERSION\` |"
+            echo "| Tag | \`$TAG\` |"
+            echo "| Commit | \`${GITHUB_SHA::7}\` |"
+            echo "| Ukuran liteshell.exe | $((SIZE / 1024)) KB |"
+            echo "| SHA-256 zip | \`$SHA\` |"
+            echo "| Halaman rilis | https://github.com/${GITHUB_REPOSITORY}/releases/tag/$TAG |"
+            echo
+            echo "### Isi rilis (dari CHANGELOG.md)"
+            echo
+            cat notes.md
+          } >> "$GITHUB_STEP_SUMMARY"

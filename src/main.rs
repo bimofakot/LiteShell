@@ -64,7 +64,7 @@ fn main() -> Result<(), slint::PlatformError> {
         default_hook(info);
     }));
 
-    log::info("LiteShell mulai");
+    log::info(&format!("LiteShell v{} mulai", env!("CARGO_PKG_VERSION")));
     let bar = Bar::new()?;
     bar.set_user_name(win::sysinfo::user_name().into());
 

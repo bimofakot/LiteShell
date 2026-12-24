@@ -36,13 +36,15 @@ LULUS UJI 24 Des 2026 (private 3,4 MB). Catatan: klik kedua pada wifi/notifikasi
 Isi: panel gelap tengah layar, judul "Applications", tombol "All Apps", grid 7 kolom ikon + nama, footer berisi user dan tombol pengaturan, power, layar penuh.
 
 - [x] Pindai shortcut Start Menu (`%ProgramData%` dan `%AppData%`). Versi 1 memakai file `.lnk` apa adanya (dibuka lewat ShellExecute), tanpa `IShellLink`. (lulus uji)
-- [~] Ambil ikon lewat `IShellItemImageFactory` + cadangan daftar gambar sistem, dipindai proses anak `--build-cache`, disimpan ke `apps.cache` (format biner sendiri, bukan PNG). Ikon kosong ditemukan di uji pertama, perbaikan menunggu uji ulang.
+- [x] Ambil ikon lewat `IShellItemImageFactory` + cadangan daftar gambar sistem, dipindai proses anak `--build-cache`, disimpan ke `apps.cache` (format biner sendiri, bukan PNG). Lulus uji putaran 2: 130 aplikasi, tidak ada ikon kosong.
 - [x] Grid dengan pilihan memakai keyboard (panah, Enter) dan mouse. Pencarian ketik langsung. (lulus uji)
-- [~] Buka lewat hotkey Alt+Space (lulus uji) dan tombol "Apps Menu" (gagal di uji pertama, sudah diperbaiki, menunggu uji ulang). Tutup dengan Esc atau saat kehilangan fokus (lulus uji).
+- [x] Buka lewat hotkey Alt+Space dan tombol "Apps Menu". Tutup dengan Esc atau saat kehilangan fokus. Lulus uji putaran 2.
 - [x] Tombol power: kunci, tidur, restart, matikan (restart/matikan minta klik dua kali). (lulus uji)
-- [ ] Putuskan sembunyi vs hancurkan jendela (Q8) berdasarkan pengukuran. (versi 1 memakai hide)
+- [x] Sembunyi vs hancurkan jendela (Q8): memakai hide. Setelah buka-tutup 10 kali Private naik hanya 0,2 MB (11,1 menjadi 11,3 MB), jadi tidak perlu dihancurkan.
 
 Selesai bila: aplikasi bisa dicari dan dibuka dari launcher, ikon muncul benar, buka/tutup terasa cepat. Target total proses: di bawah 50 MB.
+
+LULUS UJI 24 Des 2026 (v0.1.x): Private 11,1 MB idle, 11,2 MB terbuka, 11,3 MB setelah 10 kali buka-tutup.
 
 ## Tahap 3 — Dock
 

@@ -4,6 +4,8 @@ component Pill inherits Rectangle {
     in property <color> fill: #1a1a1a;
     // Pil yang bisa diklik: TouchArea ditaruh DI LUAR layout supaya menutupi seluruh pil.
     in property <bool> clickable: false;
+    // Jarak kiri/kanan isi pil. Pil bundar kecil (seperti tombol ×) memakai 0.
+    in property <length> side-padding: 10px;
     callback clicked();
     background: (root.clickable && pill-ta.has-hover) ? #2c2c2c : fill;
     border-radius: self.height / 2;
@@ -11,8 +13,8 @@ component Pill inherits Rectangle {
     min-width: 24px;
 
     HorizontalLayout {
-        padding-left: 10px;
-        padding-right: 10px;
+        padding-left: root.side-padding;
+        padding-right: root.side-padding;
         spacing: 6px;
         alignment: center;
         @children
@@ -83,10 +85,12 @@ export component Bar inherits Window {
 
         Pill {
             width: 24px;
-            Rectangle {
-                width: 24px;
-                Label { text: "×"; horizontal-alignment: center; }
-                TouchArea { clicked => { root.quit-clicked(); } }
+            side-padding: 0px;
+            clickable: true;
+            clicked => { root.quit-clicked(); }
+            Label {
+                text: "×";
+                horizontal-alignment: center;
             }
         }
         Pill {
