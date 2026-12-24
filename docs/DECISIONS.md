@@ -22,6 +22,8 @@ Format: keputusan, alasan, status. Perubahan keputusan ditambahkan sebagai entri
 | D14 | Toolchain: Rust target `x86_64-pc-windows-msvc` dengan Visual Studio Build Tools (workload C++ minimal). Target GNU hanya cadangan kalau MSVC bermasalah | Standar Rust di Windows, paling sedikit kejutan dengan Slint dan crate `windows`. Menjawab Q2. Status: Build Tools belum terpasang (`where link.exe` kosong). |
 | D16 | Renderer Slint: `software` (CPU). Femtovg/OpenGL dibuang dari Cargo.toml | Hasil ukur Tahap 0, jendela uji 360x120 px, build rilis: software Private 3,8 MB / Working Set 16,0 MB, femtovg Private 31,8 MB / Working Set 59,2 MB. Menjawab Q3. Syarat: transparansi dan sudut membulat harus tampak benar di Windows 10 (dicek Andra). |
 | D17 | Tahap 1: tombol "×" kecil di kiri bar = keluar, hotkey darurat Ctrl+Alt+Q (thread sendiri). Callback pesan appbar (fullscreen, perubahan resolusi) ditunda | Menjaga Tahap 1 kecil dan bisa diuji. Tombol kiri di screenshot aslinya belum diketahui fungsinya. |
+| D18 | Launcher: hotkey Alt+Space, daftar dari shortcut Start Menu saja (tanpa UWP), ditutup lewat Esc atau saat kehilangan fokus (dipantau timer 250 ms hanya selagi terbuka), jendela di-hide bukan dihancurkan, cache ikon disk ditunda | Menjawab Q5, Q6, sebagian Q8. Menjaga Tahap 2 kecil. Dicatat sebelum ada pengukuran RAM, bisa berubah. |
+| D19 | Perilaku ikon bar dari hasil uji Tahap 1 diterima apa adanya untuk saat ini. Ide lanjutan di backlog: slider volume sendiri (Core Audio), halaman pengaturan LiteShell untuk ikon gear, flyout yang bisa di-toggle | Panel Windows dibuka lewat URI sehingga tidak bisa dikontrol penutupannya. |
 | D15 | Repo: https://github.com/bimofakot/LiteShell | Dibuat Andra, 24 Des 2026. |
 
 ## Pertanyaan terbuka
@@ -32,7 +34,7 @@ Format: keputusan, alasan, status. Perubahan keputusan ditambahkan sebagai entri
 | Q2 | TERJAWAB, lihat D14 (pasang MSVC Build Tools) | selesai |
 | Q3 | TERJAWAB, lihat D16 (software) | selesai |
 | Q4 | Repo GitHub publik atau privat? Slint punya lisensi sendiri (setahuku GPLv3, royalty-free desktop, atau komersial). Cek ketentuan terbaru di situs/repo Slint dan pilih lisensi repo yang sesuai | Saat repo dibuat |
-| Q5 | Hotkey pembuka launcher (usul: Alt+Space atau Ctrl+Space, karena tombol Win sendirian sulit ditangkap) | Tahap 2 |
-| Q6 | Daftar aplikasi: hanya shortcut Start Menu, atau juga aplikasi UWP? (di LTSC jumlah UWP kecil) | Tahap 2 |
+| Q5 | TERJAWAB, lihat D18 | selesai |
+| Q6 | TERJAWAB untuk v1, lihat D18 | selesai |
 | Q7 | Foto profil di launcher dan bar: ambil dari akun Windows atau pakai inisial? | Tahap 1/2 |
 | Q8 | Launcher saat tersembunyi: jendela disembunyikan (cepat muncul) atau dihancurkan (RAM lebih kecil)? Ukur | Tahap 2 |

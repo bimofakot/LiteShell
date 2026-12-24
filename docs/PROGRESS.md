@@ -4,12 +4,25 @@ Perbarui file ini di akhir SETIAP sesi. Entri terbaru di atas.
 
 ## Status sekarang
 
-- Tahap aktif: Tahap 1 (bar atas). Tahap 0 selesai dan terkonfirmasi (software renderer, transparansi dan sudut membulat benar di Windows 10).
+- Tahap 1 (bar atas): LULUS UJI di PC Andra, 24 Des 2026.
+- Tahap 2 (launcher): kode sudah ditulis (ada di zip/repo), Andra sengaja BELUM menjalankannya, dipakai sebagai acuan. Jangan tulis ulang dari nol, ambil dari kode yang ada dan modifikasi.
+- Aturan Andra: kalau ada error di tahap sebelumnya ia lapor dulu dan tidak menjalankan tahap berikutnya. Tahap 0 selesai dan terkonfirmasi (software renderer, transparansi dan sudut membulat benar di Windows 10).
 - Kode Tahap 1 sudah ditulis dan lolos check di Linux (UI + logika). Modul `src/win/*` lolos type-check terhadap crate `windows` 0.101 lewat probe terpisah, TAPI belum pernah dijalankan di Windows. Menunggu uji Andra.
 - Berikutnya: uji Tahap 1 di PC, perbaiki yang meleset, ukur RAM, lalu Tahap 2.
 - Repo GitHub: https://github.com/bimofakot/LiteShell (sudah dibuat, tinggal diisi folder proyek ini).
 - OS: Windows 10 Enterprise LTSC 2021, 21H2, build 19044.7943.
 - Toolchain: Visual Studio Build Tools belum terpasang, `where link.exe` kosong. Rust juga belum dipastikan terpasang. Ini langkah pertama Tahap 0.
+
+## Tahap 2, uji yang harus dilakukan Andra (setelah Tahap 1 lolos)
+
+1. `cargo run --release`. Log mencatat "N aplikasi ditemukan".
+2. Klik "Apps Menu" atau tekan Alt+Space: panel launcher muncul di tengah layar dan menerima keyboard.
+3. Ikon dan nama aplikasi tampil benar (catat yang ikonnya kosong/salah). Ketik huruf untuk mencari, Backspace menghapus.
+4. Panah/Enter memilih dan membuka aplikasi, Esc menutup, klik jendela lain menutup.
+5. Tombol power: Kunci dan Tidur langsung jalan, Restart/Matikan butuh klik dua kali. JANGAN langsung klik dua kali Restart/Matikan saat ada pekerjaan belum disimpan.
+6. Ukur RAM sebelum dan sesudah launcher dibuka-tutup 10 kali (target total di bawah 50 MB private).
+
+Batasan v1: ikon belum di-cache ke disk, tombol "All Apps" hanya hiasan, tombol layar penuh belum ada, ukuran panel tetap 1036x574, hanya shortcut Start Menu.
 
 ## Tahap 1, uji yang harus dilakukan Andra
 
@@ -48,12 +61,19 @@ Remove-Item Env:SLINT_BACKEND
 | Hal | Hasil | Sumber |
 |---|---|---|
 | Seelen UI (proses utama + 8 proses WebView2 miliknya) | 753,2 MB total, 627,1 MB dari WebView2, CPU 0% idle | Skrip `top` milik Andra, 24 Des 2026 |
+| LiteShell Tahap 1, bar atas berjalan (build rilis) | Private 3,40 MB, Working Set 15,20 MB, 226 handle | `measure.ps1`, 24 Des 2026 |
 | LiteShell Tahap 0, jendela uji 360x120, renderer software | Private 3,8 MB, Working Set 16,0 MB, 221 handle | `measure.ps1`, 24 Des 2026 |
 | LiteShell Tahap 0, renderer femtovg (dibuang) | Private 31,8 MB, Working Set 59,2 MB, 357 handle | idem |
 
 Catatan: jendela uji kecil. Jendela bar/launcher yang lebih besar akan menambah buffer layar (sekitar lebar x tinggi x 4 byte per jendela), jadi angka akhir harus diukur ulang tiap tahap.
 
 ## Log sesi
+
+### 24 Des 2026 — Hasil uji Tahap 1 (lulus)
+- Bar tampil, jam/CPU/RAM/user update tiap detik, jendela maksimal berhenti di bawah bar, tombol × dan Ctrl+Alt+Q keluar dengan bersih, tidak ada ikon di taskbar, klik di bar tidak merebut fokus.
+- Log: appbar terdaftar di (0, 32) pada dua run pertama karena bar Seelen UI masih menempati 32 px teratas, lalu (0, 0) setelah Seelen ditutup. Itu perilaku benar (ABM_QUERYPOS menggeser posisi).
+- Catatan perilaku: wifi (`ms-availablenetworks:`) dan notifikasi (`ms-actioncenter:`) terbuka, tapi klik kedua tidak menutup flyout. Volume (`ms-settings:sound`) membuka jendela Settings penuh, bukan slider mini. Pengaturan (`ms-settings:`) membuka Settings.
+- Ide lanjutan (belum diputuskan): slider volume sendiri lewat Core Audio, halaman pengaturan LiteShell sendiri untuk ikon gear, toggle flyout.
 
 ### 24 Des 2026 — Perencanaan
 - Alternatif yang ada diteliti: YASB, GlazeWM, komorebi, OpenTaskbar, Zebar. Keputusan: buat sendiri dengan Rust tanpa webview.

@@ -21,26 +21,26 @@ Selesai bila: `cargo run --release` menampilkan jendela, angka RAM tercatat, ren
 
 Isi (lihat UI-SPEC.md): tombol "Apps Menu" di kiri, di tengah CPU%, tanggal+jam, RAM terpakai/total, di kanan ikon pintasan (wifi, volume, notifikasi, pengaturan cepat) dan nama user.
 
-- [~] Jendela bar tanpa bingkai, transparan, tidak muncul di taskbar. (kode ada, belum diuji di Windows)
-- [~] Daftarkan sebagai appbar di tepi atas, jendela lain tidak menutupinya (`SHAppBarMessage`). (kode ada, belum diuji di Windows)
-- [~] Lepas appbar saat keluar dan saat panic. Hotkey atau tombol keluar darurat. (kode ada, belum diuji di Windows)
-- [~] Jam, CPU, RAM, nama user, diperbarui lewat timer 1 detik. (kode ada, belum diuji di Windows)
-- [~] Ikon pintasan membuka panel bawaan Windows (wifi, volume, pusat notifikasi). Cara membukanya diverifikasi dulu di PC Andra. (kode ada, belum diuji di Windows)
+- [x] Jendela bar tanpa bingkai, transparan, tidak muncul di taskbar.
+- [x] Daftarkan sebagai appbar di tepi atas, jendela lain tidak menutupinya (`SHAppBarMessage`).
+- [x] Lepas appbar saat keluar dan saat panic. Hotkey atau tombol keluar darurat.
+- [x] Jam, CPU, RAM, nama user, diperbarui lewat timer 1 detik.
+- [x] Ikon pintasan membuka panel bawaan Windows (wifi, volume, pusat notifikasi). Cara membukanya diverifikasi dulu di PC Andra.
 - [ ] Tangani perubahan resolusi/DPI dan monitor tunggal dulu.
-- [~] Tombol "Apps Menu" untuk sementara hanya mencatat log (launcher belum ada). (kode ada, belum diuji di Windows)
+- [x] Tombol "Apps Menu" untuk sementara hanya mencatat log (launcher belum ada).
 
-Selesai bila: bar tampil di atas, jendela maksimal tidak menutupnya, keluar dari aplikasi mengembalikan ruang layar, dan pemakaian RAM bar tercatat. Target: di bawah 25 MB.
+LULUS UJI 24 Des 2026 (private 3,4 MB). Catatan: klik kedua pada wifi/notifikasi tidak menutup flyout, volume membuka Settings penuh (bukan slider mini). Selesai bila: bar tampil di atas, jendela maksimal tidak menutupnya, keluar dari aplikasi mengembalikan ruang layar, dan pemakaian RAM bar tercatat. Target: di bawah 25 MB.
 
 ## Tahap 2 — Launcher
 
 Isi: panel gelap tengah layar, judul "Applications", tombol "All Apps", grid 7 kolom ikon + nama, footer berisi user dan tombol pengaturan, power, layar penuh.
 
-- [ ] Pindai shortcut Start Menu (`%ProgramData%` dan `%AppData%`), tangani `.lnk` lewat `IShellLink`.
-- [ ] Ambil ikon (`IShellItemImageFactory` atau `SHGetFileInfo`), ubah ke RGBA, simpan cache PNG di `%LOCALAPPDATA%\LiteShell\icons\`.
-- [ ] Grid dengan pilihan memakai keyboard (panah, Enter) dan mouse. Pencarian ketik langsung.
-- [ ] Buka lewat tombol "Apps Menu" dan hotkey (Q5). Tutup dengan Esc atau klik di luar.
-- [ ] Tombol power: kunci, tidur, restart, matikan (dengan konfirmasi).
-- [ ] Putuskan sembunyi vs hancurkan jendela (Q8) berdasarkan pengukuran.
+- [~] Pindai shortcut Start Menu (`%ProgramData%` dan `%AppData%`). Versi 1 memakai file `.lnk` apa adanya (dibuka lewat ShellExecute), tanpa `IShellLink`. (kode ada, belum diuji)
+- [~] Ambil ikon lewat `IShellItemImageFactory`, ubah ke RGBA. Cache PNG di disk DITUNDA sampai ada angka RAM. (kode ada, belum diuji)
+- [~] Grid dengan pilihan memakai keyboard (panah, Enter) dan mouse. Pencarian ketik langsung. (kode ada, belum diuji)
+- [~] Buka lewat tombol "Apps Menu" dan hotkey Alt+Space (D18). Tutup dengan Esc atau saat kehilangan fokus. (kode ada, belum diuji)
+- [~] Tombol power: kunci, tidur, restart, matikan (restart/matikan minta klik dua kali). (kode ada, belum diuji)
+- [ ] Putuskan sembunyi vs hancurkan jendela (Q8) berdasarkan pengukuran. (versi 1 memakai hide)
 
 Selesai bila: aplikasi bisa dicari dan dibuka dari launcher, ikon muncul benar, buka/tutup terasa cepat. Target total proses: di bawah 50 MB.
 
