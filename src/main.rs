@@ -1,13 +1,16 @@
-//! LiteShell Tahap 1: bar atas sebagai appbar.
+//! LiteShell: bar atas (appbar) dan launcher.
 
 #![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
 
+mod appcache;
+mod handle;
+mod launcher;
 mod log;
 mod win;
 
 slint::include_modules!();
 
-use raw_window_handle::{HasWindowHandle, RawWindowHandle};
+use handle::hwnd_of;
 use slint::{ComponentHandle, Timer, TimerMode};
 use std::cell::Cell;
 use std::rc::Rc;
@@ -29,14 +32,6 @@ const MONTHS: [&str; 12] = [
     "Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec",
 ];
 
-fn hwnd_of(window: &slint::Window) -> Option<isize> {
-    let handle = window.window_handle();
-    match handle.window_handle().ok()?.as_raw() {
-        RawWindowHandle::Win32(h) => Some(h.hwnd.get()),
-        _ => None,
-    }
-}
-
 fn quit() {
     let _ = slint::quit_event_loop();
 }
@@ -47,7 +42,20 @@ fn open_or_log(target: &str) {
     }
 }
 
+/// Mode proses anak: pindai Start Menu, tulis cache ikon, lalu keluar.
+fn build_cache() {
+    let apps = win::shortcuts::scan_apps();
+    match appcache::write(&apps) {
+        Ok(()) => log::info(&format!("cache aplikasi ditulis: {} aplikasi", apps.len())),
+        Err(e) => log::warn(&format!("gagal menulis cache aplikasi: {e}")),
+    }
+}
+
 fn main() -> Result<(), slint::PlatformError> {
+    if std::env::args().any(|a| a == "--build-cache") {
+        build_cache();
+        return Ok(());
+    }
     // Apapun yang terjadi, jangan tinggalkan ruang layar yang "hilang".
     let default_hook = std::panic::take_hook();
     std::panic::set_hook(Box::new(move |info| {
@@ -61,13 +69,18 @@ fn main() -> Result<(), slint::PlatformError> {
     bar.set_user_name(win::sysinfo::user_name().into());
 
     bar.on_quit_clicked(quit);
-    bar.on_apps_clicked(|| log::info("Apps Menu diklik (launcher belum ada, Tahap 2)"));
+    bar.on_apps_clicked(launcher::toggle);
     bar.on_wifi_clicked(|| open_or_log("ms-availablenetworks:"));
     bar.on_volume_clicked(|| open_or_log("ms-settings:sound"));
     bar.on_notify_clicked(|| open_or_log("ms-actioncenter:"));
     bar.on_settings_clicked(|| open_or_log("ms-settings:"));
 
-    win::hotkey::spawn_quit_hotkey(quit);
+    let user = win::sysinfo::user_name();
+    launcher::init(&user)?;
+    win::hotkey::spawn(|action| match action {
+        win::hotkey::Action::Quit => quit(),
+        win::hotkey::Action::ToggleLauncher => launcher::toggle_from_any_thread(),
+    });
 
     // Jam, CPU, RAM: satu timer 1 detik. Tidak ada timer lain, jadi idle tetap tenang.
     let mut cpu = win::sysinfo::CpuSampler::new();
@@ -111,7 +124,7 @@ fn main() -> Result<(), slint::PlatformError> {
                 return;
             };
             timer_for_stop.stop();
-            win::appbar::set_tool_window(h);
+            win::window::set_tool_window(h, true);
             let height = (BAR_HEIGHT * bar.window().scale_factor()).round() as i32;
             match win::appbar::register_top(h, height) {
                 Some(r) => log::info(&format!(

@@ -22,3 +22,18 @@ pub fn open(target: &str) -> bool {
     // Dokumentasi: nilai > 32 berarti sukses.
     (h.0 as isize) > 32
 }
+
+/// Jalankan salinan program ini dengan argumen `arg`, tanpa jendela dan berprioritas rendah.
+/// Dipakai untuk pekerjaan berat sesaat (pemindaian ikon) di proses terpisah supaya
+/// memorinya langsung kembali ke sistem saat proses anak selesai.
+pub fn spawn_self_hidden(arg: &str) -> Option<std::process::Child> {
+    use std::os::windows::process::CommandExt;
+    const CREATE_NO_WINDOW: u32 = 0x0800_0000;
+    const BELOW_NORMAL_PRIORITY_CLASS: u32 = 0x0000_4000;
+    let exe = std::env::current_exe().ok()?;
+    std::process::Command::new(exe)
+        .arg(arg)
+        .creation_flags(CREATE_NO_WINDOW | BELOW_NORMAL_PRIORITY_CLASS)
+        .spawn()
+        .ok()
+}

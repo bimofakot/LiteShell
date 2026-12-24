@@ -6,9 +6,15 @@ pub mod appbar;
 #[cfg(windows)]
 pub mod hotkey;
 #[cfg(windows)]
+pub mod power;
+#[cfg(windows)]
 pub mod shell;
 #[cfg(windows)]
+pub mod shortcuts;
+#[cfg(windows)]
 pub mod sysinfo;
+#[cfg(windows)]
+pub mod window;
 
 #[cfg(not(windows))]
 mod stub;

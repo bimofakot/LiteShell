@@ -5,7 +5,7 @@ Perbarui file ini di akhir SETIAP sesi. Entri terbaru di atas.
 ## Status sekarang
 
 - Tahap 1 (bar atas): LULUS UJI di PC Andra, 24 Des 2026.
-- Tahap 2 (launcher): kode sudah ditulis (ada di zip/repo), Andra sengaja BELUM menjalankannya, dipakai sebagai acuan. Jangan tulis ulang dari nol, ambil dari kode yang ada dan modifikasi.
+- Tahap 2 (launcher): diuji Andra 24 Des 2026, sebagian lulus. Perbaikan putaran 2 sudah ditulis (lihat log sesi), menunggu uji ulang.
 - Aturan Andra: kalau ada error di tahap sebelumnya ia lapor dulu dan tidak menjalankan tahap berikutnya. Tahap 0 selesai dan terkonfirmasi (software renderer, transparansi dan sudut membulat benar di Windows 10).
 - Kode Tahap 1 sudah ditulis dan lolos check di Linux (UI + logika). Modul `src/win/*` lolos type-check terhadap crate `windows` 0.101 lewat probe terpisah, TAPI belum pernah dijalankan di Windows. Menunggu uji Andra.
 - Berikutnya: uji Tahap 1 di PC, perbaiki yang meleset, ukur RAM, lalu Tahap 2.
@@ -61,6 +61,7 @@ Remove-Item Env:SLINT_BACKEND
 | Hal | Hasil | Sumber |
 |---|---|---|
 | Seelen UI (proses utama + 8 proses WebView2 miliknya) | 753,2 MB total, 627,1 MB dari WebView2, CPU 0% idle | Skrip `top` milik Andra, 24 Des 2026 |
+| LiteShell Tahap 2 putaran 1 (launcher, pindai ikon di proses utama), setelah dibuka | Private 40,10 MB, Working Set 57,30 MB, 425 handle, CPU 10,2 s | `measure.ps1`, 24 Des 2026 |
 | LiteShell Tahap 1, bar atas berjalan (build rilis) | Private 3,40 MB, Working Set 15,20 MB, 226 handle | `measure.ps1`, 24 Des 2026 |
 | LiteShell Tahap 0, jendela uji 360x120, renderer software | Private 3,8 MB, Working Set 16,0 MB, 221 handle | `measure.ps1`, 24 Des 2026 |
 | LiteShell Tahap 0, renderer femtovg (dibuang) | Private 31,8 MB, Working Set 59,2 MB, 357 handle | idem |
@@ -68,6 +69,17 @@ Remove-Item Env:SLINT_BACKEND
 Catatan: jendela uji kecil. Jendela bar/launcher yang lebih besar akan menambah buffer layar (sekitar lebar x tinggi x 4 byte per jendela), jadi angka akhir harus diukur ulang tiap tahap.
 
 ## Log sesi
+
+### 24 Des 2026 — Hasil uji Tahap 2 putaran 1 dan perbaikannya
+Lulus: Alt+Space membuka, Esc dan Alt+Tab menutup, pencarian ketik langsung, panah dan Enter, konfirmasi dua klik di tombol power.
+Masalah dan perbaikan (menunggu uji ulang):
+- Tombol "Apps Menu" tidak membuka launcher. Penyebab: TouchArea ditaruh sebagai anak di dalam HorizontalLayout pil, jadi hanya menutupi sebagian kecil. Perbaikan: Pill punya `clickable`/`clicked` dengan TouchArea di luar layout.
+- Teks hitam di panel gelap (Windows light mode): warna dibuat eksplisit di semua teks, `Palette.color-scheme` dipaksa dark.
+- Kolom pencarian tak terlihat: dibuat kolom dengan latar, border, ikon kaca pembesar, placeholder "Ketik untuk mencari", border ungu saat berisi.
+- Ikon footer redup: tombol diberi latar #2a2a2a, ikon putih 16 px.
+- Ikon kosong (Access, Administrative Tools, Benchmark, Calculator, Component Services): ditambah jalur cadangan lewat daftar gambar sistem (`SHGetImageList` 48 px). Gambar yang sepenuhnya hitam/kosong kini dianggap gagal. Nama aplikasi yang tetap gagal dicatat di log: "ikon kosong untuk: ...".
+- RAM 40,1 MB: pemindaian ikon dipindah ke proses anak, lihat D20.
+Catatan metode: modul Win32 baru lolos type-check hanya lewat probe terpisah, `shortcuts.rs` sempat salah impor dan tertangkap di sana.
 
 ### 24 Des 2026 — Hasil uji Tahap 1 (lulus)
 - Bar tampil, jam/CPU/RAM/user update tiap detik, jendela maksimal berhenti di bawah bar, tombol × dan Ctrl+Alt+Q keluar dengan bersih, tidak ada ikon di taskbar, klik di bar tidak merebut fokus.

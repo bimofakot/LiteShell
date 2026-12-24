@@ -8,20 +8,52 @@ pub mod appbar {
         pub right: i32,
         pub bottom: i32,
     }
-    pub fn set_tool_window(_hwnd: isize) {}
     pub fn register_top(_hwnd: isize, _height: i32) -> Option<Rect> {
         None
     }
     pub fn unregister() {}
 }
 
+pub mod window {
+    pub fn set_tool_window(_hwnd: isize, _no_activate: bool) {}
+    pub fn screen_size() -> (i32, i32) {
+        (1920, 1080)
+    }
+    pub fn is_foreground(_hwnd: isize) -> bool {
+        false
+    }
+    pub fn bring_to_front(_hwnd: isize) {}
+}
+
 pub mod hotkey {
-    pub fn spawn_quit_hotkey(_on_hotkey: fn()) {}
+    #[allow(dead_code)]
+    #[derive(Debug, Clone, Copy)]
+    pub enum Action {
+        Quit,
+        ToggleLauncher,
+    }
+    pub fn spawn(_on_action: impl Fn(Action) + Send + 'static) {}
 }
 
 pub mod shell {
     pub fn open(_target: &str) -> bool {
         false
+    }
+    pub fn spawn_self_hidden(_arg: &str) -> Option<std::process::Child> {
+        None
+    }
+}
+
+pub mod power {
+    pub fn lock() {}
+    pub fn sleep() {}
+    pub fn restart() {}
+    pub fn shut_down() {}
+}
+
+pub mod shortcuts {
+    pub fn scan_apps() -> Vec<crate::appcache::AppRaw> {
+        Vec::new()
     }
 }
 

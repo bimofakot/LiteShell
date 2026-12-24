@@ -8,9 +8,8 @@ use windows::Win32::UI::Shell::{
     ABE_TOP, ABM_NEW, ABM_QUERYPOS, ABM_REMOVE, ABM_SETPOS, APPBARDATA, SHAppBarMessage,
 };
 use windows::Win32::UI::WindowsAndMessaging::{
-    GWL_EXSTYLE, GetSystemMetrics, GetWindowLongPtrW, HWND_TOPMOST, SM_CXSCREEN, SWP_FRAMECHANGED,
-    SWP_NOACTIVATE, SWP_SHOWWINDOW, SetWindowLongPtrW, SetWindowPos, WM_APP, WS_EX_NOACTIVATE,
-    WS_EX_TOOLWINDOW,
+    GetSystemMetrics, HWND_TOPMOST, SM_CXSCREEN, SWP_FRAMECHANGED, SWP_NOACTIVATE, SWP_SHOWWINDOW,
+    SetWindowPos, WM_APP,
 };
 
 /// HWND appbar yang sedang terdaftar (0 = tidak ada). Disimpan sebagai isize agar bisa
@@ -27,16 +26,6 @@ pub struct Rect {
 
 fn hwnd(h: isize) -> HWND {
     HWND(h as *mut c_void)
-}
-
-/// Sembunyikan dari taskbar dan jangan merebut fokus saat diklik.
-pub fn set_tool_window(h: isize) {
-    // SAFETY: `h` adalah HWND jendela milik proses ini.
-    unsafe {
-        let cur = GetWindowLongPtrW(hwnd(h), GWL_EXSTYLE);
-        let add = (WS_EX_TOOLWINDOW.0 | WS_EX_NOACTIVATE.0) as isize;
-        SetWindowLongPtrW(hwnd(h), GWL_EXSTYLE, cur | add);
-    }
 }
 
 /// Daftarkan jendela sebagai appbar di tepi atas setinggi `height` piksel fisik,

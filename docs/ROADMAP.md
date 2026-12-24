@@ -35,11 +35,11 @@ LULUS UJI 24 Des 2026 (private 3,4 MB). Catatan: klik kedua pada wifi/notifikasi
 
 Isi: panel gelap tengah layar, judul "Applications", tombol "All Apps", grid 7 kolom ikon + nama, footer berisi user dan tombol pengaturan, power, layar penuh.
 
-- [~] Pindai shortcut Start Menu (`%ProgramData%` dan `%AppData%`). Versi 1 memakai file `.lnk` apa adanya (dibuka lewat ShellExecute), tanpa `IShellLink`. (kode ada, belum diuji)
-- [~] Ambil ikon lewat `IShellItemImageFactory`, ubah ke RGBA. Cache PNG di disk DITUNDA sampai ada angka RAM. (kode ada, belum diuji)
-- [~] Grid dengan pilihan memakai keyboard (panah, Enter) dan mouse. Pencarian ketik langsung. (kode ada, belum diuji)
-- [~] Buka lewat tombol "Apps Menu" dan hotkey Alt+Space (D18). Tutup dengan Esc atau saat kehilangan fokus. (kode ada, belum diuji)
-- [~] Tombol power: kunci, tidur, restart, matikan (restart/matikan minta klik dua kali). (kode ada, belum diuji)
+- [x] Pindai shortcut Start Menu (`%ProgramData%` dan `%AppData%`). Versi 1 memakai file `.lnk` apa adanya (dibuka lewat ShellExecute), tanpa `IShellLink`. (lulus uji)
+- [~] Ambil ikon lewat `IShellItemImageFactory` + cadangan daftar gambar sistem, dipindai proses anak `--build-cache`, disimpan ke `apps.cache` (format biner sendiri, bukan PNG). Ikon kosong ditemukan di uji pertama, perbaikan menunggu uji ulang.
+- [x] Grid dengan pilihan memakai keyboard (panah, Enter) dan mouse. Pencarian ketik langsung. (lulus uji)
+- [~] Buka lewat hotkey Alt+Space (lulus uji) dan tombol "Apps Menu" (gagal di uji pertama, sudah diperbaiki, menunggu uji ulang). Tutup dengan Esc atau saat kehilangan fokus (lulus uji).
+- [x] Tombol power: kunci, tidur, restart, matikan (restart/matikan minta klik dua kali). (lulus uji)
 - [ ] Putuskan sembunyi vs hancurkan jendela (Q8) berdasarkan pengukuran. (versi 1 memakai hide)
 
 Selesai bila: aplikasi bisa dicari dan dibuka dari launcher, ikon muncul benar, buka/tutup terasa cepat. Target total proses: di bawah 50 MB.
