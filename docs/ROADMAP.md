@@ -1,17 +1,19 @@
 # ROADMAP.md
 
+Tanda: [x] selesai dan teruji, [~] kode ada tapi belum diuji, [ ] belum dikerjakan.
+
 Aturan: satu tahap harus lolos "Selesai bila" sebelum lanjut. Anggaran RAM di bawah adalah TARGET, belum terukur. Ukur dengan `scripts/measure.ps1` (utamakan kolom Private_MB) dan catat hasil nyata di PROGRESS.md.
 
 Pembanding: Seelen UI = 753,2 MB. Target total LiteShell (bar + launcher + dock): di bawah 80 MB.
 
 ## Tahap 0 — Fondasi
 
-- [ ] Cek `winver` dan catat hasilnya (Q1).
-- [ ] Pasang Rust (rustup) dan toolchain build (Q2).
-- [ ] Buat repo GitHub, taruh isi folder proyek ini, commit pertama.
-- [ ] `cargo new` dengan Slint, jendela "hello" kecil yang tampil dan bisa ditutup.
-- [ ] Ukur RAM jendela hello dengan renderer `software` dan `femtovg` (Q3). Catat angkanya di PROGRESS.md.
-- [ ] Atur profil rilis: `opt-level = "s"`, `lto = true`, `codegen-units = 1`, `strip = true`.
+- [x] Cek `winver` dan catat hasilnya (Q1).
+- [x] Pasang Rust (rustup) dan toolchain build (Q2).
+- [x] Buat repo GitHub, taruh isi folder proyek ini, commit pertama.
+- [x] `cargo new` dengan Slint, jendela "hello" kecil yang tampil dan bisa ditutup.
+- [x] Ukur RAM jendela hello dengan renderer `software` dan `femtovg` (Q3). Catat angkanya di PROGRESS.md.
+- [x] Atur profil rilis: `opt-level = "s"`, `lto = true`, `codegen-units = 1`, `strip = true`.
 
 Selesai bila: `cargo run --release` menampilkan jendela, angka RAM tercatat, renderer terpilih.
 
@@ -19,13 +21,13 @@ Selesai bila: `cargo run --release` menampilkan jendela, angka RAM tercatat, ren
 
 Isi (lihat UI-SPEC.md): tombol "Apps Menu" di kiri, di tengah CPU%, tanggal+jam, RAM terpakai/total, di kanan ikon pintasan (wifi, volume, notifikasi, pengaturan cepat) dan nama user.
 
-- [ ] Jendela bar tanpa bingkai, transparan, tidak muncul di taskbar.
-- [ ] Daftarkan sebagai appbar di tepi atas, jendela lain tidak menutupinya (`SHAppBarMessage`).
-- [ ] Lepas appbar saat keluar dan saat panic. Hotkey atau tombol keluar darurat.
-- [ ] Jam, CPU, RAM, nama user, diperbarui lewat timer 1 detik.
-- [ ] Ikon pintasan membuka panel bawaan Windows (wifi, volume, pusat notifikasi). Cara membukanya diverifikasi dulu di PC Andra.
+- [~] Jendela bar tanpa bingkai, transparan, tidak muncul di taskbar. (kode ada, belum diuji di Windows)
+- [~] Daftarkan sebagai appbar di tepi atas, jendela lain tidak menutupinya (`SHAppBarMessage`). (kode ada, belum diuji di Windows)
+- [~] Lepas appbar saat keluar dan saat panic. Hotkey atau tombol keluar darurat. (kode ada, belum diuji di Windows)
+- [~] Jam, CPU, RAM, nama user, diperbarui lewat timer 1 detik. (kode ada, belum diuji di Windows)
+- [~] Ikon pintasan membuka panel bawaan Windows (wifi, volume, pusat notifikasi). Cara membukanya diverifikasi dulu di PC Andra. (kode ada, belum diuji di Windows)
 - [ ] Tangani perubahan resolusi/DPI dan monitor tunggal dulu.
-- [ ] Tombol "Apps Menu" untuk sementara hanya mencatat log (launcher belum ada).
+- [~] Tombol "Apps Menu" untuk sementara hanya mencatat log (launcher belum ada). (kode ada, belum diuji di Windows)
 
 Selesai bila: bar tampil di atas, jendela maksimal tidak menutupnya, keluar dari aplikasi mengembalikan ruang layar, dan pemakaian RAM bar tercatat. Target: di bawah 25 MB.
 

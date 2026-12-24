@@ -21,6 +21,7 @@ Format: keputusan, alasan, status. Perubahan keputusan ditambahkan sebagai entri
 | D13 | Target OS: Windows 10 Enterprise LTSC 2021 (21H2), build 19044.7943. API Windows 10 sampai 21H2 aman dipakai, termasuk `Windows.Media.Control` | Hasil `winver` Andra, 24 Des 2026. Menjawab Q1. |
 | D14 | Toolchain: Rust target `x86_64-pc-windows-msvc` dengan Visual Studio Build Tools (workload C++ minimal). Target GNU hanya cadangan kalau MSVC bermasalah | Standar Rust di Windows, paling sedikit kejutan dengan Slint dan crate `windows`. Menjawab Q2. Status: Build Tools belum terpasang (`where link.exe` kosong). |
 | D16 | Renderer Slint: `software` (CPU). Femtovg/OpenGL dibuang dari Cargo.toml | Hasil ukur Tahap 0, jendela uji 360x120 px, build rilis: software Private 3,8 MB / Working Set 16,0 MB, femtovg Private 31,8 MB / Working Set 59,2 MB. Menjawab Q3. Syarat: transparansi dan sudut membulat harus tampak benar di Windows 10 (dicek Andra). |
+| D17 | Tahap 1: tombol "×" kecil di kiri bar = keluar, hotkey darurat Ctrl+Alt+Q (thread sendiri). Callback pesan appbar (fullscreen, perubahan resolusi) ditunda | Menjaga Tahap 1 kecil dan bisa diuji. Tombol kiri di screenshot aslinya belum diketahui fungsinya. |
 | D15 | Repo: https://github.com/bimofakot/LiteShell | Dibuat Andra, 24 Des 2026. |
 
 ## Pertanyaan terbuka

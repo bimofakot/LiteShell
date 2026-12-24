@@ -1,0 +1,122 @@
+// Bar atas LiteShell (Tahap 1). Gaya mengikuti docs/UI-SPEC.md.
+
+component Pill inherits Rectangle {
+    in property <color> fill: #1a1a1a;
+    background: fill;
+    border-radius: self.height / 2;
+    height: 24px;
+    min-width: 24px;
+
+    HorizontalLayout {
+        padding-left: 10px;
+        padding-right: 10px;
+        spacing: 6px;
+        alignment: center;
+        @children
+    }
+}
+
+component Label inherits Text {
+    color: white;
+    font-size: 12px;
+    font-weight: 700;
+    vertical-alignment: center;
+}
+
+component IconButton inherits Rectangle {
+    in property <string> glyph;
+    callback clicked();
+    width: 26px;
+    height: 24px;
+    border-radius: 12px;
+    background: ta.has-hover ? #3a3a3a : transparent;
+
+    Text {
+        text: root.glyph;
+        font-family: "Segoe MDL2 Assets";
+        font-size: 13px;
+        color: white;
+        horizontal-alignment: center;
+        vertical-alignment: center;
+    }
+
+    ta := TouchArea {
+        clicked => { root.clicked(); }
+    }
+}
+
+export component Bar inherits Window {
+    no-frame: true;
+    always-on-top: true;
+    background: transparent;
+    preferred-width: 1920px;
+    preferred-height: 32px;
+
+    in property <string> cpu-text: "CPU --";
+    in property <string> time-text: "";
+    in property <string> ram-text: "";
+    in property <string> user-name: "";
+
+    callback quit-clicked();
+    callback apps-clicked();
+    callback wifi-clicked();
+    callback volume-clicked();
+    callback notify-clicked();
+    callback settings-clicked();
+
+    // Kiri
+    HorizontalLayout {
+        padding-left: 6px;
+        padding-top: 4px;
+        padding-bottom: 4px;
+        spacing: 4px;
+        alignment: start;
+
+        Pill {
+            width: 24px;
+            Rectangle {
+                width: 24px;
+                Label { text: "×"; horizontal-alignment: center; }
+                TouchArea { clicked => { root.quit-clicked(); } }
+            }
+        }
+        Pill {
+            Label { text: "Apps Menu"; }
+            TouchArea { clicked => { root.apps-clicked(); } }
+        }
+    }
+
+    // Tengah
+    Rectangle {
+        y: 4px;
+        height: 24px;
+        width: center-row.preferred-width;
+        x: (parent.width - self.width) / 2;
+
+        center-row := HorizontalLayout {
+            spacing: 4px;
+            Pill { Label { text: root.cpu-text; } }
+            Pill { Label { text: root.time-text; } }
+            Pill { Label { text: root.ram-text; } }
+        }
+    }
+
+    // Kanan
+    HorizontalLayout {
+        padding-right: 6px;
+        padding-top: 4px;
+        padding-bottom: 4px;
+        spacing: 4px;
+        alignment: end;
+
+        Pill {
+            IconButton { glyph: "\u{E701}"; clicked => { root.wifi-clicked(); } }
+            IconButton { glyph: "\u{E767}"; clicked => { root.volume-clicked(); } }
+            IconButton { glyph: "\u{E7E7}"; clicked => { root.notify-clicked(); } }
+            IconButton { glyph: "\u{E713}"; clicked => { root.settings-clicked(); } }
+        }
+        Pill {
+            Label { text: root.user-name; }
+        }
+    }
+}

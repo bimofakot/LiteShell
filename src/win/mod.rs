@@ -1,0 +1,16 @@
+//! Semua pemanggilan Win32 tinggal di sini. Modul lain tidak boleh memakai `unsafe` Win32.
+//! Di non-Windows hanya ada stub supaya kode bisa di-check di Linux.
+
+#[cfg(windows)]
+pub mod appbar;
+#[cfg(windows)]
+pub mod hotkey;
+#[cfg(windows)]
+pub mod shell;
+#[cfg(windows)]
+pub mod sysinfo;
+
+#[cfg(not(windows))]
+mod stub;
+#[cfg(not(windows))]
+pub use stub::*;

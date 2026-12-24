@@ -4,11 +4,24 @@ Perbarui file ini di akhir SETIAP sesi. Entri terbaru di atas.
 
 ## Status sekarang
 
-- Tahap aktif: perencanaan selesai, belum ada kode.
-- Berikutnya: Tahap 0 di ROADMAP.md.
+- Tahap aktif: Tahap 1 (bar atas). Tahap 0 selesai dan terkonfirmasi (software renderer, transparansi dan sudut membulat benar di Windows 10).
+- Kode Tahap 1 sudah ditulis dan lolos check di Linux (UI + logika). Modul `src/win/*` lolos type-check terhadap crate `windows` 0.101 lewat probe terpisah, TAPI belum pernah dijalankan di Windows. Menunggu uji Andra.
+- Berikutnya: uji Tahap 1 di PC, perbaiki yang meleset, ukur RAM, lalu Tahap 2.
 - Repo GitHub: https://github.com/bimofakot/LiteShell (sudah dibuat, tinggal diisi folder proyek ini).
 - OS: Windows 10 Enterprise LTSC 2021, 21H2, build 19044.7943.
 - Toolchain: Visual Studio Build Tools belum terpasang, `where link.exe` kosong. Rust juga belum dipastikan terpasang. Ini langkah pertama Tahap 0.
+
+## Tahap 1, uji yang harus dilakukan Andra
+
+1. `cargo run --release` (log di `%LOCALAPPDATA%\LiteShell\liteshell.log`, tidak ada jendela konsol di build rilis).
+2. Bar tampil di atas layar, jam/CPU/RAM/nama user terisi dan berubah tiap detik.
+3. Buka jendela lalu maksimalkan: jendela tidak boleh menutupi bar.
+4. Klik ikon wifi, volume, notifikasi, pengaturan: catat mana yang berhasil membuka panel (URI `ms-availablenetworks:`, `ms-settings:sound`, `ms-actioncenter:`, `ms-settings:` belum terverifikasi di LTSC).
+5. Keluar lewat tombol × di kiri atau Ctrl+Alt+Q: ruang layar kembali penuh.
+6. Ukur RAM (`pwsh scripts/measure.ps1`), target di bawah 25 MB private.
+7. Pastikan bar tidak muncul di taskbar dan klik di bar tidak merebut fokus.
+
+Batasan yang diketahui: belum menangani pesan callback appbar (aplikasi fullscreen/perubahan resolusi), hanya monitor utama, taskbar Windows di bawah dibiarkan seperti biasa.
 
 ## Tahap 0, kemajuan
 
@@ -17,7 +30,7 @@ Perbarui file ini di akhir SETIAP sesi. Entri terbaru di atas.
 - [x] Build dan jalankan di PC Andra: berhasil.
 - [x] Ukur RAM renderer: software 3,8 MB private (WS 16,0), femtovg 31,8 MB private (WS 59,2).
 - [x] Putuskan renderer (Q3): software, femtovg dibuang dari Cargo.toml (D16).
-- [ ] Konfirmasi visual: sudut jendela uji tampak transparan (bukan hitam/kotak) di Windows 10. Kalau tidak, rencana transparansi perlu diubah sebelum Tahap 1.
+- [x] Konfirmasi visual: sudut jendela uji transparan dan anti-alias di Windows 10 (dikonfirmasi Andra).
 
 Cara ukur: dua renderer dikompilasi sekaligus. Di PowerShell (buka Developer PowerShell atau PowerShell biasa):
 

@@ -1,3 +1,3 @@
 fn main() {
-    slint_build::compile("ui/hello.slint").expect("gagal mengompilasi file .slint");
+    slint_build::compile("ui/bar.slint").expect("gagal mengompilasi file .slint");
 }
