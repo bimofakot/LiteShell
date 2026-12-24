@@ -16,9 +16,9 @@ function Add-File($title, $path) {
     else { Add-Line '(berkas tidak ditemukan)' }
 }
 
-Add-Line '# PAKET SERAH TERIMA LITESHELL'
+Add-Line '# PAKET SERAH TERIMA MASHELL'
 Add-Line ''
-Add-Line 'Kamu melanjutkan proyek LiteShell dari sesi/akun Claude sebelumnya. Kamu TIDAK punya ingatan percakapan lama.'
+Add-Line 'Kamu melanjutkan proyek Mashell dari sesi/akun Claude sebelumnya. Kamu TIDAK punya ingatan percakapan lama.'
 Add-Line 'Semua konteks ada di paket ini. Lakukan:'
 Add-Line '1. Baca AGENTS.md, PROGRESS.md, ROADMAP.md, DECISIONS.md, ARCHITECTURE.md di bawah.'
 Add-Line '2. Jangan mengubah keputusan di DECISIONS.md tanpa bertanya.'

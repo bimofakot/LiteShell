@@ -4,7 +4,7 @@ Tanda: [x] selesai dan teruji, [~] kode ada tapi belum diuji, [ ] belum dikerjak
 
 Aturan: satu tahap harus lolos "Selesai bila" sebelum lanjut. Anggaran RAM di bawah adalah TARGET, belum terukur. Ukur dengan `scripts/measure.ps1` (utamakan kolom Private_MB) dan catat hasil nyata di PROGRESS.md.
 
-Pembanding: Seelen UI = 753,2 MB. Target total LiteShell (bar + launcher + dock): di bawah 80 MB.
+Pembanding: Seelen UI = 753,2 MB. Target total Mashell (bar + launcher + dock): di bawah 80 MB.
 
 ## Tahap 0 — Fondasi
 

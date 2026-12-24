@@ -2,7 +2,7 @@
 """Bungkus hasil build rilis menjadi zip + berkas SHA-256.
 
 Pemakaian:
-    python scripts/ci/package.py 0.1.0 target/release/liteshell.exe [--out dist]
+    python scripts/ci/package.py 0.1.0 target/release/mashell.exe [--out dist]
 """
 import argparse
 import hashlib
@@ -26,11 +26,11 @@ def main() -> None:
     out = pathlib.Path(args.out)
     out.mkdir(parents=True, exist_ok=True)
 
-    name = f"liteshell-{args.version}-windows-x64"
+    name = f"mashell-{args.version}-windows-x64"
     zip_path = out / f"{name}.zip"
     extras = ["README.md", "LICENSE", "CHANGELOG.md"]
     with zipfile.ZipFile(zip_path, "w", zipfile.ZIP_DEFLATED) as z:
-        z.write(exe, f"{name}/liteshell.exe")
+        z.write(exe, f"{name}/mashell.exe")
         for f in extras:
             p = root / f
             if p.is_file():

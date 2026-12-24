@@ -7,12 +7,13 @@ Perbarui file ini di akhir SETIAP sesi. Entri terbaru di atas.
 - Tahap 1 (bar atas): LULUS UJI di PC Andra, 24 Des 2026.
 - Tahap 2 (launcher): LULUS UJI putaran 2, 24 Des 2026. Versi **0.1.0** (bar + launcher, versi tidak diburu, lihat D21). Sisa kecil: tanda × sudah digeser ke tengah, menunggu konfirmasi visual Andra.
 - Infrastruktur repo (CI, rilis otomatis, template, LICENSE, SECURITY, CONTRIBUTING) ditulis 24 Des 2026, belum pernah berjalan di GitHub. Dorongan pertama yang menyentuh `Cargo.toml` akan membuat pre-release v0.1.0. CI bisa gagal di clippy karena kode Windows belum pernah di-lint di Windows.
+- 24 Des 2026 siang: CI pertama merah karena 2 error clippy di `src/win/shortcuts.rs` (sudah diperbaiki), proyek diganti nama jadi **Mashell**, ringkasan CI diberi blok "Salin ke Claude", Dependabot dikelompokkan.
 - Ganti akun Claude: baca `docs/HANDOFF.md`.
 - Berikutnya: Tahap 3 (dock). Pola yang bisa dipakai ulang: jendela Slint tanpa bingkai + `win::window::set_tool_window` + timer pemantau di `launcher.rs`.
 - Aturan Andra: kalau ada error di tahap sebelumnya ia lapor dulu dan tidak menjalankan tahap berikutnya. Tahap 0 selesai dan terkonfirmasi (software renderer, transparansi dan sudut membulat benar di Windows 10).
 - Kode Tahap 1 sudah ditulis dan lolos check di Linux (UI + logika). Modul `src/win/*` lolos type-check terhadap crate `windows` 0.101 lewat probe terpisah, TAPI belum pernah dijalankan di Windows. Menunggu uji Andra.
 - Berikutnya: uji Tahap 1 di PC, perbaiki yang meleset, ukur RAM, lalu Tahap 2.
-- Repo GitHub: https://github.com/bimofakot/LiteShell (sudah dibuat, tinggal diisi folder proyek ini).
+- Repo GitHub: https://github.com/bimofakot/Mashell (sudah dibuat, tinggal diisi folder proyek ini).
 - OS: Windows 10 Enterprise LTSC 2021, 21H2, build 19044.7943.
 - Toolchain: Visual Studio Build Tools belum terpasang, `where link.exe` kosong. Rust juga belum dipastikan terpasang. Ini langkah pertama Tahap 0.
 
@@ -29,7 +30,7 @@ Batasan v1: ikon belum di-cache ke disk, tombol "All Apps" hanya hiasan, tombol 
 
 ## Tahap 1, uji yang harus dilakukan Andra
 
-1. `cargo run --release` (log di `%LOCALAPPDATA%\LiteShell\liteshell.log`, tidak ada jendela konsol di build rilis).
+1. `cargo run --release` (log di `%LOCALAPPDATA%\Mashell\mashell.log`, tidak ada jendela konsol di build rilis).
 2. Bar tampil di atas layar, jam/CPU/RAM/nama user terisi dan berubah tiap detik.
 3. Buka jendela lalu maksimalkan: jendela tidak boleh menutupi bar.
 4. Klik ikon wifi, volume, notifikasi, pengaturan: catat mana yang berhasil membuka panel (URI `ms-availablenetworks:`, `ms-settings:sound`, `ms-actioncenter:`, `ms-settings:` belum terverifikasi di LTSC).
@@ -52,9 +53,9 @@ Cara ukur: dua renderer dikompilasi sekaligus. Di PowerShell (buka Developer Pow
 
 ```
 cargo build --release
-$env:SLINT_BACKEND = "winit-software"; Start-Process .\target\release\liteshell.exe
+$env:SLINT_BACKEND = "winit-software"; Start-Process .\target\release\mashell.exe
 # tunggu 10 detik, lalu: pwsh scripts/measure.ps1   (catat Private_MB), klik jendela untuk menutup
-$env:SLINT_BACKEND = "winit-femtovg"; Start-Process .\target\release\liteshell.exe
+$env:SLINT_BACKEND = "winit-femtovg"; Start-Process .\target\release\mashell.exe
 # ulangi pengukuran
 Remove-Item Env:SLINT_BACKEND
 ```
@@ -64,11 +65,11 @@ Remove-Item Env:SLINT_BACKEND
 | Hal | Hasil | Sumber |
 |---|---|---|
 | Seelen UI (proses utama + 8 proses WebView2 miliknya) | 753,2 MB total, 627,1 MB dari WebView2, CPU 0% idle | Skrip `top` milik Andra, 24 Des 2026 |
-| LiteShell Tahap 2 putaran 2 (cache ikon via proses anak): sebelum / terbuka / setelah 10x buka-tutup | Private 11,10 / 11,20 / 11,30 MB, Working Set 26,60 / 30,70 / 31,00 MB, 311 handle | `measure.ps1`, 24 Des 2026 |
-| LiteShell Tahap 2 putaran 1 (launcher, pindai ikon di proses utama), setelah dibuka | Private 40,10 MB, Working Set 57,30 MB, 425 handle, CPU 10,2 s | `measure.ps1`, 24 Des 2026 |
-| LiteShell Tahap 1, bar atas berjalan (build rilis) | Private 3,40 MB, Working Set 15,20 MB, 226 handle | `measure.ps1`, 24 Des 2026 |
-| LiteShell Tahap 0, jendela uji 360x120, renderer software | Private 3,8 MB, Working Set 16,0 MB, 221 handle | `measure.ps1`, 24 Des 2026 |
-| LiteShell Tahap 0, renderer femtovg (dibuang) | Private 31,8 MB, Working Set 59,2 MB, 357 handle | idem |
+| Mashell Tahap 2 putaran 2 (cache ikon via proses anak): sebelum / terbuka / setelah 10x buka-tutup | Private 11,10 / 11,20 / 11,30 MB, Working Set 26,60 / 30,70 / 31,00 MB, 311 handle | `measure.ps1`, 24 Des 2026 |
+| Mashell Tahap 2 putaran 1 (launcher, pindai ikon di proses utama), setelah dibuka | Private 40,10 MB, Working Set 57,30 MB, 425 handle, CPU 10,2 s | `measure.ps1`, 24 Des 2026 |
+| Mashell Tahap 1, bar atas berjalan (build rilis) | Private 3,40 MB, Working Set 15,20 MB, 226 handle | `measure.ps1`, 24 Des 2026 |
+| Mashell Tahap 0, jendela uji 360x120, renderer software | Private 3,8 MB, Working Set 16,0 MB, 221 handle | `measure.ps1`, 24 Des 2026 |
+| Mashell Tahap 0, renderer femtovg (dibuang) | Private 31,8 MB, Working Set 59,2 MB, 357 handle | idem |
 
 Catatan: jendela uji kecil. Jendela bar/launcher yang lebih besar akan menambah buffer layar (sekitar lebar x tinggi x 4 byte per jendela), jadi angka akhir harus diukur ulang tiap tahap.
 
@@ -89,7 +90,7 @@ Catatan metode: modul Win32 baru lolos type-check hanya lewat probe terpisah, `s
 - Bar tampil, jam/CPU/RAM/user update tiap detik, jendela maksimal berhenti di bawah bar, tombol × dan Ctrl+Alt+Q keluar dengan bersih, tidak ada ikon di taskbar, klik di bar tidak merebut fokus.
 - Log: appbar terdaftar di (0, 32) pada dua run pertama karena bar Seelen UI masih menempati 32 px teratas, lalu (0, 0) setelah Seelen ditutup. Itu perilaku benar (ABM_QUERYPOS menggeser posisi).
 - Catatan perilaku: wifi (`ms-availablenetworks:`) dan notifikasi (`ms-actioncenter:`) terbuka, tapi klik kedua tidak menutup flyout. Volume (`ms-settings:sound`) membuka jendela Settings penuh, bukan slider mini. Pengaturan (`ms-settings:`) membuka Settings.
-- Ide lanjutan (belum diputuskan): slider volume sendiri lewat Core Audio, halaman pengaturan LiteShell sendiri untuk ikon gear, toggle flyout.
+- Ide lanjutan (belum diputuskan): slider volume sendiri lewat Core Audio, halaman pengaturan Mashell sendiri untuk ikon gear, toggle flyout.
 
 ### 24 Des 2026 — Perencanaan
 - Alternatif yang ada diteliti: YASB, GlazeWM, komorebi, OpenTaskbar, Zebar. Keputusan: buat sendiri dengan Rust tanpa webview.
@@ -101,4 +102,4 @@ Catatan metode: modul Win32 baru lolos type-check hanya lewat probe terpisah, `s
 
 Tempel ini di chat baru, lalu lampirkan isi AGENTS.md dan PROGRESS.md (atau tautan repo kalau bisa diakses):
 
-> Kita melanjutkan proyek LiteShell, pengganti Seelen UI ringan berbasis Rust untuk Windows 10 LTSC. Baca AGENTS.md dulu, lalu PROGRESS.md, ROADMAP.md, ARCHITECTURE.md, DECISIONS.md. Ringkas posisi kita dalam beberapa kalimat, lalu lanjutkan tugas berikutnya. Jangan ubah keputusan di DECISIONS.md tanpa bertanya.
+> Kita melanjutkan proyek Mashell, pengganti Seelen UI ringan berbasis Rust untuk Windows 10 LTSC. Baca AGENTS.md dulu, lalu PROGRESS.md, ROADMAP.md, ARCHITECTURE.md, DECISIONS.md. Ringkas posisi kita dalam beberapa kalimat, lalu lanjutkan tugas berikutnya. Jangan ubah keputusan di DECISIONS.md tanpa bertanya.

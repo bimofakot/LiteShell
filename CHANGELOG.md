@@ -1,6 +1,6 @@
 # Catatan perubahan
 
-Semua perubahan penting pada LiteShell dicatat di sini. Format mengikuti
+Semua perubahan penting pada Mashell dicatat di sini. Format mengikuti
 [Keep a Changelog](https://keepachangelog.com/id-ID/1.1.0/) dan penomoran versi mengikuti
 [Semantic Versioning](https://semver.org/lang/id/).
 
@@ -25,7 +25,9 @@ Lihat `docs/ROADMAP.md`.
 
 ## [0.1.0] - 2026-12-24
 
-Rilis pertama yang bisa dipakai: bar atas dan launcher berjalan. Diuji di Windows 10 Enterprise LTSC
+Rilis pertama yang bisa dipakai: bar atas dan launcher berjalan. Nama proyek **Mashell** (nama kerja
+sebelumnya "LiteShell"; folder data lama `%LOCALAPPDATA%\LiteShell` boleh dihapus). Tag v0.1.0 belum
+pernah terbit sebelum nama ini diganti, jadi perubahan nama masuk ke rilis ini. Diuji di Windows 10 Enterprise LTSC
 21H2 (build 19044) pada Asus AIO V222UA dengan RAM 8 GB.
 
 ### Ditambahkan
@@ -38,14 +40,15 @@ Rilis pertama yang bisa dipakai: bar atas dan launcher berjalan. Diuji di Window
   tombol "Apps Menu" atau Alt+Space, ditutup dengan Esc atau saat kehilangan fokus.
 - Pencarian ketik langsung, navigasi panah dan Enter, kolom pencarian dengan placeholder.
 - Menu power: Kunci, Tidur, Restart, Matikan (Restart dan Matikan butuh klik dua kali).
-- Cache daftar aplikasi dan ikon di `%LOCALAPPDATA%\LiteShell\apps.cache`. Pemindaian dijalankan proses
-  anak (`liteshell --build-cache`) agar RAM proses utama tetap kecil. Cache dianggap basi setelah 6 jam.
+- Cache daftar aplikasi dan ikon di `%LOCALAPPDATA%\Mashell\apps.cache`. Pemindaian dijalankan proses
+  anak (`mashell --build-cache`) agar RAM proses utama tetap kecil. Cache dianggap basi setelah 6 jam.
 - Pengambilan ikon dengan jalur cadangan lewat daftar gambar sistem (`SHGetImageList`).
 - Hotkey keluar darurat Ctrl+Alt+Q.
-- Log ke `%LOCALAPPDATA%\LiteShell\liteshell.log` (dipotong bila lebih dari 256 KB), baris pertama mencatat versi.
+- Log ke `%LOCALAPPDATA%\Mashell\mashell.log` (dipotong bila lebih dari 256 KB), baris pertama mencatat versi.
 - Infrastruktur proyek: GitHub Actions untuk CI (rustfmt, clippy, build rilis) dan rilis otomatis saat versi
   naik, Dependabot, template issue dan pull request, `CODEOWNERS`, `SECURITY.md`, `CONTRIBUTING.md`,
   `CODE_OF_CONDUCT.md`, lisensi GPL-3.0-only.
+- Ringkasan CI dan rilis memuat blok "Salin ke Claude" (konteks + potongan error) bila ada langkah gagal.
 - Dokumen untuk melanjutkan pekerjaan antar sesi dan akun: `AGENTS.md`, `docs/HANDOFF.md`, `scripts/handoff.ps1`,
   `docs/PROGRESS.md`, `docs/ROADMAP.md`, `docs/ARCHITECTURE.md`, `docs/DECISIONS.md`, `docs/UI-SPEC.md`,
   `docs/GITHUB-SETUP.md`.
@@ -89,5 +92,5 @@ Tahap perencanaan dan proyek uji. Belum dirilis sebagai biner.
 - Dokumen perencanaan, screenshot target tampilan, dan proyek uji Slint (jendela kecil transparan bersudut
   membulat) untuk mengukur renderer.
 
-[Belum dirilis]: https://github.com/bimofakot/LiteShell/compare/v0.1.0...HEAD
-[0.1.0]: https://github.com/bimofakot/LiteShell/releases/tag/v0.1.0
+[Belum dirilis]: https://github.com/bimofakot/Mashell/compare/v0.1.0...HEAD
+[0.1.0]: https://github.com/bimofakot/Mashell/releases/tag/v0.1.0

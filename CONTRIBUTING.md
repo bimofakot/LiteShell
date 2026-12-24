@@ -1,6 +1,6 @@
-# Berkontribusi ke LiteShell
+# Berkontribusi ke Mashell
 
-Terima kasih sudah tertarik. LiteShell sengaja kecil dan ringan, jadi setiap perubahan dinilai dari
+Terima kasih sudah tertarik. Mashell sengaja kecil dan ringan, jadi setiap perubahan dinilai dari
 manfaatnya dan dampaknya ke RAM, CPU, serta kerumitan.
 
 ## Aturan dasar
@@ -17,7 +17,7 @@ Aturan lengkap untuk kontributor (termasuk AI) ada di [`AGENTS.md`](AGENTS.md).
 ## Menyiapkan lingkungan
 
 1. Pasang Rust (`rustup`) dan Visual Studio Build Tools (*Desktop development with C++*).
-2. `git clone https://github.com/bimofakot/LiteShell.git`
+2. `git clone https://github.com/bimofakot/Mashell.git`
 3. `cargo run --release`
 
 Kode Windows hanya bisa dibuild di Windows. Di Linux/macOS tersedia stub di `src/win/stub.rs`
@@ -64,8 +64,8 @@ Lingkup contoh: `bar`, `launcher`, `dock`, `win`, `build`, `ci`, `docs`.
 
 ## Melaporkan bug atau mengusulkan fitur
 
-Gunakan template issue. Untuk bug, sertakan versi LiteShell, hasil `winver`, dan isi log
-(`%LOCALAPPDATA%\LiteShell\liteshell.log`).
+Gunakan template issue. Untuk bug, sertakan versi Mashell, hasil `winver`, dan isi log
+(`%LOCALAPPDATA%\Mashell\mashell.log`).
 
 ## Perilaku
 

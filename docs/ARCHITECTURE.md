@@ -14,7 +14,7 @@ Dokumen ini rancangan awal. Bagian yang bertanda (verifikasi) harus dicek ke dok
 Yang bertanda (rencana) belum ada.
 
 ```
-liteshell/
+mashell/
 ├─ Cargo.toml / Cargo.lock
 ├─ build.rs                 # kompilasi file .slint
 ├─ src/
@@ -72,8 +72,8 @@ liteshell/
 
 ## Konfigurasi dan data
 
-- `%APPDATA%\LiteShell\config.toml`: daftar pin dock, warna tema, hotkey.
-- `%LOCALAPPDATA%\LiteShell\`: log, cache ikon, indeks aplikasi.
+- `%APPDATA%\Mashell\config.toml`: daftar pin dock, warna tema, hotkey.
+- `%LOCALAPPDATA%\Mashell\`: log, cache ikon, indeks aplikasi.
 
 ## Anggaran dan pengukuran
 

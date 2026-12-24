@@ -1,7 +1,7 @@
-﻿# Mengukur pemakaian RAM dan CPU proses LiteShell.
+﻿# Mengukur pemakaian RAM dan CPU proses Mashell.
 # Pemakaian: pwsh scripts/measure.ps1 [namaProses]
 # Utamakan kolom Private_MB (Working Set bisa menghitung memori bersama).
-param([string]$Name = 'liteshell')
+param([string]$Name = 'mashell')
 
 $procs = Get-Process -Name $Name -ErrorAction SilentlyContinue
 if (-not $procs) {

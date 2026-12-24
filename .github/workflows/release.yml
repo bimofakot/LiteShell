@@ -66,7 +66,7 @@ jobs:
         shell: bash
         env:
           VERSION: ${{ steps.ver.outputs.version }}
-        run: python scripts/ci/release_notes.py "$VERSION" --out notes.md
+        run: python scripts/ci/step.py catatan -- python scripts/ci/release_notes.py "$VERSION" --out notes.md
 
       - name: Pasang Rust stable
         if: steps.ver.outputs.exists == 'false'
@@ -80,13 +80,14 @@ jobs:
 
       - name: Format dan lint
         if: steps.ver.outputs.exists == 'false'
+        shell: bash
         run: |
-          cargo fmt --all -- --check
-          cargo clippy --all-targets --locked -- -D warnings
+          python scripts/ci/step.py fmt -- cargo fmt --all -- --check
+          python scripts/ci/step.py clippy -- cargo clippy --all-targets --locked -- -D warnings
 
       - name: Build rilis
         if: steps.ver.outputs.exists == 'false'
-        run: cargo build --release --locked
+        run: python scripts/ci/step.py build -- cargo build --release --locked
 
       - name: Bungkus
         id: pack
@@ -95,9 +96,9 @@ jobs:
         env:
           VERSION: ${{ steps.ver.outputs.version }}
         run: |
-          python scripts/ci/package.py "$VERSION" target/release/liteshell.exe --out dist
-          echo "sha=$(cut -d' ' -f1 dist/liteshell-$VERSION-windows-x64.zip.sha256)" >> "$GITHUB_OUTPUT"
-          echo "size=$(stat -c%s target/release/liteshell.exe)" >> "$GITHUB_OUTPUT"
+          python scripts/ci/step.py bungkus -- python scripts/ci/package.py "$VERSION" target/release/mashell.exe --out dist
+          echo "sha=$(cut -d' ' -f1 dist/mashell-$VERSION-windows-x64.zip.sha256)" >> "$GITHUB_OUTPUT"
+          echo "size=$(stat -c%s target/release/mashell.exe)" >> "$GITHUB_OUTPUT"
 
       - name: Susun isi rilis
         if: steps.ver.outputs.exists == 'false'
@@ -113,8 +114,8 @@ jobs:
             echo
             echo "### Cara pakai"
             echo
-            echo "1. Unduh \`liteshell-$VERSION-windows-x64.zip\` di bawah, lalu ekstrak."
-            echo "2. Jalankan \`liteshell.exe\`. Tidak perlu hak admin dan tidak ada installer."
+            echo "1. Unduh \`mashell-$VERSION-windows-x64.zip\` di bawah, lalu ekstrak."
+            echo "2. Jalankan \`mashell.exe\`. Tidak perlu hak admin dan tidak ada installer."
             echo "3. Keluar lewat tombol × di bar atau Ctrl+Alt+Q."
             echo
             echo "Disarankan mengatur taskbar Windows ke sembunyi otomatis agar tidak tumpang tindih dengan bar."
@@ -133,13 +134,21 @@ jobs:
           flags=()
           # Selama versi masih 0.x, tandai sebagai pra-rilis.
           case "$VERSION" in 0.*) flags+=(--prerelease) ;; esac
-          gh release create "$TAG" \
-            "dist/liteshell-$VERSION-windows-x64.zip" \
-            "dist/liteshell-$VERSION-windows-x64.zip.sha256" \
+          python scripts/ci/step.py terbit -- gh release create "$TAG" \
+            "dist/mashell-$VERSION-windows-x64.zip" \
+            "dist/mashell-$VERSION-windows-x64.zip.sha256" \
             --target "$GITHUB_SHA" \
-            --title "LiteShell $TAG" \
+            --title "Mashell $TAG" \
             --notes-file release-body.md \
             "${flags[@]}"
+
+      - name: Ringkasan kegagalan
+        if: steps.ver.outputs.exists == 'false' && failure()
+        shell: bash
+        env:
+          JOB_STATUS: failure
+          VERSION: ${{ steps.ver.outputs.version }}
+        run: python scripts/ci/report.py --title "Mashell Release" --row "Versi=\`$VERSION\`" --row "Tag=\`v$VERSION\`" --note "Rilis tidak terbit. Perbaiki penyebabnya lalu dorong lagi atau jalankan ulang workflow."
 
       - name: Ringkasan
         if: steps.ver.outputs.exists == 'false' && success()
@@ -151,14 +160,14 @@ jobs:
           SIZE: ${{ steps.pack.outputs.size }}
         run: |
           {
-            echo "## Rilis terbit: LiteShell $TAG"
+            echo "## Rilis terbit: Mashell $TAG"
             echo
             echo "| Item | Nilai |"
             echo "|---|---|"
             echo "| Versi | \`$VERSION\` |"
             echo "| Tag | \`$TAG\` |"
             echo "| Commit | \`${GITHUB_SHA::7}\` |"
-            echo "| Ukuran liteshell.exe | $((SIZE / 1024)) KB |"
+            echo "| Ukuran mashell.exe | $((SIZE / 1024)) KB |"
             echo "| SHA-256 zip | \`$SHA\` |"
             echo "| Halaman rilis | https://github.com/${GITHUB_REPOSITORY}/releases/tag/$TAG |"
             echo

@@ -1,4 +1,4 @@
-//! Log sederhana ke %LOCALAPPDATA%\LiteShell\liteshell.log (dipotong bila > 256 KB).
+//! Log sederhana ke %LOCALAPPDATA%\Mashell\mashell.log (dipotong bila > 256 KB).
 
 use std::fs::{self, OpenOptions};
 use std::io::Write;
@@ -9,9 +9,9 @@ const MAX_BYTES: u64 = 256 * 1024;
 
 fn log_path() -> Option<PathBuf> {
     let base = std::env::var_os("LOCALAPPDATA")?;
-    let dir = PathBuf::from(base).join("LiteShell");
+    let dir = PathBuf::from(base).join("Mashell");
     fs::create_dir_all(&dir).ok()?;
-    Some(dir.join("liteshell.log"))
+    Some(dir.join("mashell.log"))
 }
 
 fn write(level: &str, msg: &str) {

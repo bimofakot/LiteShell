@@ -42,28 +42,28 @@ jobs:
         run: |
           version="$(python scripts/ci/version.py)"
           echo "version=$version" >> "$GITHUB_OUTPUT"
-          python scripts/ci/release_notes.py "$version" > /dev/null
+          python scripts/ci/step.py versi -- python scripts/ci/release_notes.py "$version" --out .ci-logs/notes.md
 
       - name: Format (rustfmt)
-        run: cargo fmt --all -- --check
+        run: python scripts/ci/step.py fmt -- cargo fmt --all -- --check
 
       - name: Lint (clippy)
-        run: cargo clippy --all-targets --locked -- -D warnings
+        run: python scripts/ci/step.py clippy -- cargo clippy --all-targets --locked -- -D warnings
 
       - name: Build rilis
-        run: cargo build --release --locked
+        run: python scripts/ci/step.py build -- cargo build --release --locked
 
       - name: Bungkus artefak
         id: pack
         shell: bash
         run: |
-          python scripts/ci/package.py "${{ steps.version.outputs.version }}" target/release/liteshell.exe --out dist
-          echo "size=$(stat -c%s target/release/liteshell.exe)" >> "$GITHUB_OUTPUT"
+          python scripts/ci/step.py bungkus -- python scripts/ci/package.py "${{ steps.version.outputs.version }}" target/release/mashell.exe --out dist
+          echo "size=$(stat -c%s target/release/mashell.exe)" >> "$GITHUB_OUTPUT"
 
       - name: Unggah artefak
         uses: actions/upload-artifact@v4
         with:
-          name: liteshell-${{ steps.version.outputs.version }}-windows-x64
+          name: mashell-${{ steps.version.outputs.version }}-windows-x64
           path: dist/*
           retention-days: 14
 
@@ -71,28 +71,11 @@ jobs:
         if: always()
         shell: bash
         env:
+          JOB_STATUS: ${{ job.status }}
           VERSION: ${{ steps.version.outputs.version }}
           SIZE: ${{ steps.pack.outputs.size }}
-          STATUS: ${{ job.status }}
         run: |
-          {
-            echo "## LiteShell CI"
-            echo
-            if [ "$STATUS" = "success" ]; then
-              echo "**Hasil: lulus**"
-            else
-              echo "**Hasil: gagal.** Buka langkah yang merah di atas untuk detailnya."
-            fi
-            echo
-            echo "| Item | Nilai |"
-            echo "|---|---|"
-            echo "| Versi di Cargo.toml | \`${VERSION:-?}\` |"
-            echo "| Commit | \`${GITHUB_SHA::7}\` |"
-            echo "| Rust | \`$(rustc --version)\` |"
-            if [ -n "$SIZE" ]; then
-              echo "| Ukuran liteshell.exe | $((SIZE / 1024)) KB |"
-            fi
-            echo
-            echo "Pemeriksaan: rustfmt, clippy (peringatan dianggap error), build rilis dengan \`--locked\`, dan bagian versi di CHANGELOG.md."
-            echo "Artefak build tersedia 14 hari di bagian *Artifacts* halaman ini."
-          } >> "$GITHUB_STEP_SUMMARY"
+          rows=(--row "Versi di Cargo.toml=\`${VERSION:-?}\`" --row "Rust=\`$(rustc --version)\`")
+          if [ -n "$SIZE" ]; then rows+=(--row "Ukuran mashell.exe=$((SIZE / 1024)) KB"); fi
+          python scripts/ci/report.py --title "Mashell CI" --ok-text "lulus" "${rows[@]}" \
+            --note "Pemeriksaan: rustfmt, clippy (peringatan dianggap error), build rilis dengan \`--locked\`, dan bagian versi di CHANGELOG.md. Artefak build tersedia 14 hari di bagian *Artifacts* halaman ini."

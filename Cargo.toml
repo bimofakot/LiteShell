@@ -1,10 +1,10 @@
 [package]
-name = "liteshell"
+name = "mashell"
 version = "0.1.0"
 edition = "2024"
 rust-version = "1.85"
 license = "GPL-3.0-only"
-repository = "https://github.com/bimofakot/LiteShell"
+repository = "https://github.com/bimofakot/Mashell"
 readme = "README.md"
 keywords = ["windows", "desktop-shell", "launcher", "dock", "slint"]
 description = "Bar atas, launcher, dan dock ringan untuk Windows 10, tanpa webview"

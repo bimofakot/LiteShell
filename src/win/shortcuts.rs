@@ -123,14 +123,16 @@ fn bitmap_bgra(hbm: HBITMAP) -> Option<(u32, u32, Vec<u8>)> {
             return None;
         }
         let (w, h) = (bm.bmWidth, bm.bmHeight);
-        let mut bi = BITMAPINFO::default();
-        bi.bmiHeader = BITMAPINFOHEADER {
-            biSize: size_of::<BITMAPINFOHEADER>() as u32,
-            biWidth: w,
-            biHeight: -h, // negatif = baris dari atas ke bawah
-            biPlanes: 1,
-            biBitCount: 32,
-            biCompression: BI_RGB.0,
+        let mut bi = BITMAPINFO {
+            bmiHeader: BITMAPINFOHEADER {
+                biSize: size_of::<BITMAPINFOHEADER>() as u32,
+                biWidth: w,
+                biHeight: -h, // negatif = baris dari atas ke bawah
+                biPlanes: 1,
+                biBitCount: 32,
+                biCompression: BI_RGB.0,
+                ..Default::default()
+            },
             ..Default::default()
         };
         let mut buf = vec![0u8; (w as usize) * (h as usize) * 4];
@@ -215,7 +217,7 @@ fn icon_via_system_list(path: &str) -> Option<(u32, u32, Vec<u8>)> {
     // SAFETY: COM sudah aktif di thread ini.
     let list: IImageList = unsafe { SHGetImageList(SHIL_EXTRALARGE as i32) }.ok()?;
     // SAFETY: indeks berasal dari SHGetFileInfoW di atas.
-    let hicon = unsafe { list.GetIcon(info.iIcon, ILD_TRANSPARENT.0 as u32) }.ok()?;
+    let hicon = unsafe { list.GetIcon(info.iIcon, ILD_TRANSPARENT.0) }.ok()?;
     let out = hicon_rgba(hicon);
     // SAFETY: HICON dibuat oleh GetIcon dan menjadi tanggung jawab kita.
     unsafe {

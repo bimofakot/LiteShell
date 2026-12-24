@@ -7,3 +7,6 @@
 # Paket serah terima dan hasil bungkus lokal
 handoff-pack.md
 /dist
+
+# Log langkah CI lokal
+.ci-logs/

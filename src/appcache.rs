@@ -1,6 +1,6 @@
 //! Cache daftar aplikasi + ikon di disk, supaya proses utama tidak perlu memuat
 //! ekstensi shell (yang menambah puluhan MB RAM). Pemindaian dilakukan proses anak
-//! (`liteshell --build-cache`) yang langsung keluar setelah menulis cache.
+//! (`mashell --build-cache`) yang langsung keluar setelah menulis cache.
 
 use std::fs;
 use std::io;
@@ -22,7 +22,7 @@ pub struct AppRaw {
 
 pub fn cache_path() -> Option<PathBuf> {
     let base = std::env::var_os("LOCALAPPDATA")?;
-    let dir = PathBuf::from(base).join("LiteShell");
+    let dir = PathBuf::from(base).join("Mashell");
     fs::create_dir_all(&dir).ok()?;
     Some(dir.join("apps.cache"))
 }

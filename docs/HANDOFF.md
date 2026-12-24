@@ -27,7 +27,7 @@ Jangan menunggu sampai benar-benar habis. Lakukan langkah 2 begitu tanda pertama
    Ini membuat `handoff-pack.md` (tidak ikut ke Git) berisi aturan kerja, posisi terakhir, roadmap, keputusan,
    arsitektur, status git, dan 10 commit terakhir.
 4. Kumpulkan hal yang belum tercatat: error terakhir, isi log
-   (`%LOCALAPPDATA%\LiteShell\liteshell.log`), tangkapan layar bila masalahnya visual.
+   (`%LOCALAPPDATA%\Mashell\mashell.log`), tangkapan layar bila masalahnya visual.
 
 ## 4. Yang diberikan ke Claude di akun baru
 
@@ -39,13 +39,13 @@ Buka chat baru lalu lampirkan:
 | `docs/reference/screenshot-target.png` | Ya bila pekerjaan menyangkut tampilan |
 | Log atau teks error terakhir | Bila ada masalah |
 | Tangkapan layar masalah | Bila visual |
-| Tautan repo: https://github.com/bimofakot/LiteShell | Ya, sebutkan di pesan |
+| Tautan repo: https://github.com/bimofakot/Mashell | Ya, sebutkan di pesan |
 
 Lalu tempel pesan ini dan isi bagian dalam kurung siku:
 
 ```text
-Saya melanjutkan proyek LiteShell dari akun Claude lain karena limit habis.
-Repo: https://github.com/bimofakot/LiteShell
+Saya melanjutkan proyek Mashell dari akun Claude lain karena limit habis.
+Repo: https://github.com/bimofakot/Mashell
 Lampiran handoff-pack.md berisi semua aturan dan konteks. Baca dulu seluruhnya.
 
 Posisi saya: [contoh: Tahap 2 lulus uji, v0.1.0 sudah di-push, saya mau lanjut Tahap 3 dock]
@@ -74,7 +74,7 @@ Log: [tempel bagian relevan]
 
 ## 6. Jebakan umum
 
-- **Perubahan tidak terasa setelah menerapkan zip:** jalankan `cargo clean -p liteshell` lalu `cargo run --release`
+- **Perubahan tidak terasa setelah menerapkan zip:** jalankan `cargo clean -p mashell` lalu `cargo run --release`
   (output Slint lama bisa tersangkut).
 - **Zip menimpa docs:** sebelum commit, periksa `git diff docs/` agar catatan Anda tidak hilang.
 - **Jangan jalankan tahap berikutnya** sebelum tahap sebelumnya lulus. Laporkan error dulu.

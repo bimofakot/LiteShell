@@ -5,12 +5,12 @@ Baca file ini PERTAMA di setiap sesi baru, termasuk saat pindah akun. Lalu baca 
 
 ## 1. Proyek dalam satu paragraf
 
-LiteShell (nama kerja, boleh diganti) adalah pengganti Seelen UI yang ringan untuk Windows 10: bar atas, launcher aplikasi, dan dock, semuanya ditulis dengan Rust tanpa webview. Tampilan target ada di `docs/reference/screenshot-target.png`. Dikerjakan bersama pemilik proyek (Andra) lewat chat, kodenya dijalankan dan diuji sendiri oleh Andra di PC-nya.
+Mashell (nama kerja, boleh diganti) adalah pengganti Seelen UI yang ringan untuk Windows 10: bar atas, launcher aplikasi, dan dock, semuanya ditulis dengan Rust tanpa webview. Tampilan target ada di `docs/reference/screenshot-target.png`. Dikerjakan bersama pemilik proyek (Andra) lewat chat, kodenya dijalankan dan diuji sendiri oleh Andra di PC-nya.
 
 ## 2. Lingkungan pemilik
 
 - PC: Asus AIO V222UA, RAM 8 GB, Windows 10 Enterprise LTSC 2021 (21H2), build 19044.7943.
-- Repo: https://github.com/bimofakot/LiteShell
+- Repo: https://github.com/bimofakot/Mashell
 - LTSC: tidak ada Microsoft Store dan biasanya tidak ada winget. Installer diunduh manual dari halaman Releases GitHub.
 - Terminal: PowerShell 7 (`pwsh`). Editor: VS Code.
 - Bahasa komunikasi: Indonesia, santai tapi jelas.
@@ -20,7 +20,7 @@ LiteShell (nama kerja, boleh diganti) adalah pengganti Seelen UI yang ringan unt
 
 1. Bahasa Rust. Tanpa webview: dilarang Electron, Tauri, WebView2, Chromium, CEF.
 2. Toolkit UI: Slint, dengan crate `windows` untuk API sistem. Logika sistem dipisah dari UI supaya toolkit bisa diganti (lihat ARCHITECTURE.md).
-3. Jangan mengganti atau mematikan `explorer.exe`. LiteShell berjalan berdampingan dengan Explorer sebagai appbar.
+3. Jangan mengganti atau mematikan `explorer.exe`. Mashell berjalan berdampingan dengan Explorer sebagai appbar.
 4. Satu tahap di ROADMAP harus selesai dan bisa dijalankan sebelum tahap berikutnya dimulai.
 5. Jangan menulis angka RAM/CPU sebagai fakta kalau belum diukur. Tulis "target" atau "perkiraan" sampai ada hasil ukur dari `scripts/measure.ps1`.
 6. Keputusan di `docs/DECISIONS.md` tidak diubah diam-diam. Kalau perlu berubah, usulkan dulu, tunggu persetujuan, baru catat sebagai keputusan baru.
@@ -69,7 +69,7 @@ Tipe: `feat`, `fix`, `refactor`, `docs`, `chore`, `perf`, `test`. Lingkup contoh
 
 - `cargo fmt` dan `cargo clippy` bersih sebelum commit.
 - Semua `unsafe` dan pemanggilan Win32 dibungkus di modul `win/`, dengan komentar singkat kenapa aman. Modul UI tidak boleh memanggil Win32 langsung.
-- Tangani error dengan `Result`, jangan `unwrap()` di jalur normal. Log lewat satu mekanisme sederhana ke file di `%LOCALAPPDATA%\LiteShell\`.
+- Tangani error dengan `Result`, jangan `unwrap()` di jalur normal. Log lewat satu mekanisme sederhana ke file di `%LOCALAPPDATA%\Mashell\`.
 - Komentar kode dalam bahasa Indonesia atau Inggris, tapi konsisten per file.
 
 ## 7. Keselamatan sistem

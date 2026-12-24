@@ -1,17 +1,35 @@
+# Dependabot: satu PR per ekosistem per minggu.
+# Semua pembaruan minor dan patch digabung dalam satu grup agar mudah di-review.
+# Pembaruan major tetap terpisah karena bisa memutus kompatibilitas.
 version: 2
 updates:
   - package-ecosystem: cargo
     directory: /
     schedule:
       interval: weekly
+      day: monday
+    open-pull-requests-limit: 5
     commit-message:
       prefix: "chore(deps)"
+    labels: [dependencies]
     groups:
       cargo-minor-patch:
+        patterns: ["*"]
         update-types: [minor, patch]
+
   - package-ecosystem: github-actions
     directory: /
     schedule:
       interval: weekly
+      day: monday
+    open-pull-requests-limit: 5
     commit-message:
       prefix: "chore(ci)"
+    labels: [dependencies]
+    groups:
+      actions-minor-patch:
+        patterns: ["*"]
+        update-types: [minor, patch]
+      actions-major:
+        patterns: ["*"]
+        update-types: [major]

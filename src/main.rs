@@ -1,4 +1,4 @@
-//! LiteShell: bar atas (appbar) dan launcher.
+//! Mashell: bar atas (appbar) dan launcher.
 
 #![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
 
@@ -64,7 +64,7 @@ fn main() -> Result<(), slint::PlatformError> {
         default_hook(info);
     }));
 
-    log::info(&format!("LiteShell v{} mulai", env!("CARGO_PKG_VERSION")));
+    log::info(&format!("Mashell v{} mulai", env!("CARGO_PKG_VERSION")));
     let bar = Bar::new()?;
     bar.set_user_name(win::sysinfo::user_name().into());
 
@@ -141,6 +141,6 @@ fn main() -> Result<(), slint::PlatformError> {
 
     let result = slint::run_event_loop();
     win::appbar::unregister();
-    log::info("LiteShell selesai");
+    log::info("Mashell selesai");
     result
 }

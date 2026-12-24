@@ -1,12 +1,12 @@
 name: Usulan fitur
-description: Ide untuk LiteShell
+description: Ide untuk Mashell
 title: "[Fitur] "
 labels: ["enhancement"]
 body:
   - type: markdown
     attributes:
       value: |
-        LiteShell sengaja kecil dan ringan. Usulan akan dinilai juga dari dampaknya ke RAM, CPU, dan kerumitan.
+        Mashell sengaja kecil dan ringan. Usulan akan dinilai juga dari dampaknya ke RAM, CPU, dan kerumitan.
         Cek dulu `docs/ROADMAP.md`, mungkin sudah direncanakan.
   - type: textarea
     id: problem

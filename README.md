@@ -1,8 +1,8 @@
-# LiteShell
+# Mashell
 
-[![CI](https://github.com/bimofakot/LiteShell/actions/workflows/ci.yml/badge.svg)](https://github.com/bimofakot/LiteShell/actions/workflows/ci.yml)
-[![Rilis](https://img.shields.io/github/v/release/bimofakot/LiteShell?include_prereleases&label=rilis)](https://github.com/bimofakot/LiteShell/releases)
-[![Lisensi](https://img.shields.io/github/license/bimofakot/LiteShell)](LICENSE)
+[![CI](https://github.com/bimofakot/Mashell/actions/workflows/ci.yml/badge.svg)](https://github.com/bimofakot/Mashell/actions/workflows/ci.yml)
+[![Rilis](https://img.shields.io/github/v/release/bimofakot/Mashell?include_prereleases&label=rilis)](https://github.com/bimofakot/Mashell/releases)
+[![Lisensi](https://img.shields.io/github/license/bimofakot/Mashell)](LICENSE)
 ![Platform](https://img.shields.io/badge/platform-Windows%2010-0078d4)
 ![Rust](https://img.shields.io/badge/Rust-tanpa%20webview-dea584)
 
@@ -12,14 +12,14 @@ pengganti shell berbasis webview.
 
 ![Target tampilan](docs/reference/screenshot-target.png)
 
-*Target tampilan (gambar referensi, bukan tangkapan layar LiteShell). Bar atas dan launcher sudah berjalan, dock belum.*
+*Target tampilan (gambar referensi, bukan tangkapan layar Mashell). Bar atas dan launcher sudah berjalan, dock belum.*
 
-## Kenapa LiteShell
+## Kenapa Mashell
 
 Seelen UI memakai **753,2 MB** RAM di PC pengembang (Asus AIO V222UA, RAM 8 GB, Windows 10 LTSC), dan
-627,1 MB di antaranya adalah proses WebView2. LiteShell menyingkirkan webview sama sekali.
+627,1 MB di antaranya adalah proses WebView2. Mashell menyingkirkan webview sama sekali.
 
-| | Seelen UI | LiteShell v0.1.0 |
+| | Seelen UI | Mashell v0.1.0 |
 |---|---|---|
 | Bar atas | termasuk dalam angka total | 3,4 MB |
 | Bar + launcher | 753,2 MB (semua modul) | 11,3 MB (setelah 10 kali buka-tutup) |
@@ -47,14 +47,14 @@ Rincian dan alasan ada di [`docs/ROADMAP.md`](docs/ROADMAP.md). Riwayat perubaha
 
 ## Pasang
 
-1. Unduh `liteshell-<versi>-windows-x64.zip` dari halaman [Releases](https://github.com/bimofakot/LiteShell/releases).
+1. Unduh `mashell-<versi>-windows-x64.zip` dari halaman [Releases](https://github.com/bimofakot/Mashell/releases).
 2. Cocokkan SHA-256 dengan berkas `.sha256` di halaman yang sama (opsional).
-3. Ekstrak, lalu jalankan `liteshell.exe`.
+3. Ekstrak, lalu jalankan `mashell.exe`.
 4. Disarankan: atur taskbar Windows ke **sembunyi otomatis** (Pengaturan, Personalisasi, Taskbar) agar tidak tumpang tindih.
 
-Belum ada installer dan belum ada autostart. Agar jalan otomatis, taruh pintasan `liteshell.exe` di folder `shell:startup`.
+Belum ada installer dan belum ada autostart. Agar jalan otomatis, taruh pintasan `mashell.exe` di folder `shell:startup`.
 
-**Mencopot:** tutup LiteShell, hapus folder aplikasi, lalu hapus `%LOCALAPPDATA%\LiteShell`.
+**Mencopot:** tutup Mashell, hapus folder aplikasi, lalu hapus `%LOCALAPPDATA%\Mashell`.
 
 ## Pemakaian
 
@@ -65,17 +65,17 @@ Belum ada installer dan belum ada autostart. Agar jalan otomatis, taruh pintasan
 | Pilih / buka | Panah dan **Enter**, atau klik |
 | Tutup launcher | **Esc**, atau klik jendela lain |
 | Menu power | Tombol power di pojok kanan bawah launcher (Restart dan Matikan butuh klik dua kali) |
-| Keluar dari LiteShell | Tombol **×** di kiri bar, atau **Ctrl+Alt+Q** |
+| Keluar dari Mashell | Tombol **×** di kiri bar, atau **Ctrl+Alt+Q** |
 
-Jika bar atau jendela terasa bermasalah, **Ctrl+Alt+Q** selalu menutup LiteShell dan mengembalikan ruang layar.
+Jika bar atau jendela terasa bermasalah, **Ctrl+Alt+Q** selalu menutup Mashell dan mengembalikan ruang layar.
 
 ## Build dari sumber
 
 Butuh Rust 1.85 atau lebih baru dan Visual Studio Build Tools (workload *Desktop development with C++*).
 
 ```powershell
-git clone https://github.com/bimofakot/LiteShell.git
-cd LiteShell
+git clone https://github.com/bimofakot/Mashell.git
+cd Mashell
 cargo run --release
 ```
 
@@ -87,14 +87,14 @@ cargo clippy --all-targets --locked -- -D warnings
 cargo build --release --locked
 ```
 
-Mengukur RAM: jalankan LiteShell, lalu `pwsh scripts/measure.ps1` dan lihat kolom `Private_MB`.
+Mengukur RAM: jalankan Mashell, lalu `pwsh scripts/measure.ps1` dan lihat kolom `Private_MB`.
 
 ## Data dan log
 
 | Lokasi | Isi |
 |---|---|
-| `%LOCALAPPDATA%\LiteShell\liteshell.log` | Log (dipotong otomatis bila lebih dari 256 KB) |
-| `%LOCALAPPDATA%\LiteShell\apps.cache` | Cache daftar aplikasi dan ikon, dibuat ulang bila lebih dari 6 jam |
+| `%LOCALAPPDATA%\Mashell\mashell.log` | Log (dipotong otomatis bila lebih dari 256 KB) |
+| `%LOCALAPPDATA%\Mashell\apps.cache` | Cache daftar aplikasi dan ikon, dibuat ulang bila lebih dari 6 jam |
 
 ## Dokumentasi
 
@@ -125,7 +125,7 @@ Baca [`CONTRIBUTING.md`](CONTRIBUTING.md) dan [`CODE_OF_CONDUCT.md`](CODE_OF_CON
 
 ## Lisensi
 
-[GPL-3.0-only](LICENSE). LiteShell memakai [Slint](https://slint.dev) lewat opsi lisensi GPLv3-nya.
+[GPL-3.0-only](LICENSE). Mashell memakai [Slint](https://slint.dev) lewat opsi lisensi GPLv3-nya.
 Pustaka lain mengikuti lisensinya masing-masing.
 
 ## Terima kasih
