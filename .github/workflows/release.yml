@@ -1,112 +1,136 @@
 name: Release
 
-# Rilis otomatis: bila versi di Cargo.toml naik dan tag vX.Y.Z belum ada,
-# build rilis dibuat, tag dibuat, dan GitHub Release terbit dengan catatan
-# dari bagian yang sama di CHANGELOG.md.
+# Rilis otomatis tanpa build ulang:
+#   1. CI di main selesai dan lulus (workflow_run).
+#   2. plan: baca versi di Cargo.toml. Tag vX.Y.Z belum ada dan artefak CI tersedia -> lanjut.
+#      Selain itu dilewati (cepat, murah) dan alasannya ditulis di ringkasan.
+#   3. publish: unduh artefak dari run CI yang sama, cek SHA-256, buat tag dan GitHub Release.
+# Versi stabil terbit sebagai rilis biasa (Latest). Versi dengan akhiran (0.2.0-rc.1) ditandai pra-rilis.
 on:
-  push:
+  workflow_run:
+    workflows: [CI]
+    types: [completed]
     branches: [main]
-    paths: [Cargo.toml]
   workflow_dispatch:
 
-permissions:
-  contents: write
+permissions: {}
 
 concurrency:
   group: release
   cancel-in-progress: false
 
 env:
-  CARGO_TERM_COLOR: always
+  GH_REPO: ${{ github.repository }}
 
 jobs:
-  release:
-    name: Rilis bila versi naik
-    runs-on: windows-latest
-    timeout-minutes: 30
+  plan:
+    name: Rencana rilis
+    if: >-
+      github.event_name == 'workflow_dispatch' ||
+      (github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.event == 'push')
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      actions: read
+    outputs:
+      release: ${{ steps.plan.outputs.release }}
+      version: ${{ steps.plan.outputs.version }}
+      tag: ${{ steps.plan.outputs.tag }}
+      sha: ${{ steps.plan.outputs.sha }}
+      run_id: ${{ steps.plan.outputs.run_id }}
     steps:
-      - name: Checkout
-        uses: actions/checkout@v7
+      - name: Checkout commit yang lulus CI
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
-          fetch-depth: 0
+          ref: ${{ github.event.workflow_run.head_sha || github.sha }}
+          persist-credentials: false
 
-      - name: Baca versi dan cek tag
-        id: ver
-        shell: bash
+      - name: Putuskan
+        id: plan
+        env:
+          GH_TOKEN: ${{ github.token }}
+          CI_RUN_ID: ${{ github.event.workflow_run.id }}
         run: |
-          version="$(python scripts/ci/version.py)"
+          sha="$(git rev-parse HEAD)"
+          version="$(python3 scripts/ci/version.py)"
           tag="v$version"
-          git fetch --tags --quiet
-          if git rev-parse -q --verify "refs/tags/$tag" > /dev/null; then
-            exists=true
+          run_id="$CI_RUN_ID"
+          if [ -z "$run_id" ]; then
+            run_id="$(gh run list --workflow ci.yml --commit "$sha" --status success --json databaseId --jq '.[0].databaseId // empty')"
+          fi
+          release=false
+          reason=""
+          if gh api "repos/$GH_REPO/git/ref/tags/$tag" > /dev/null 2>&1; then
+            reason="Tag $tag sudah ada, jadi tidak ada rilis baru. Untuk merilis, naikkan version di Cargo.toml dan tambahkan bagian versinya di CHANGELOG.md."
+          elif [ -z "$run_id" ]; then
+            reason="Tidak ada run CI yang lulus untuk commit ${sha::7}, jadi tidak ada artefak untuk dirilis."
           else
-            exists=false
+            count="$(gh api "repos/$GH_REPO/actions/runs/$run_id/artifacts" --jq "[.artifacts[] | select(.name == \"mashell-$version-windows-x64\" and (.expired | not))] | length")"
+            if [ "$count" = "0" ]; then
+              reason="Run CI ini tidak membangun artefak (perubahan hanya dokumen) atau artefaknya sudah kedaluwarsa. Dorong perubahan kode atau jalankan ulang CI, lalu rilis akan lanjut."
+            else
+              release=true
+            fi
           fi
           {
+            echo "release=$release"
             echo "version=$version"
             echo "tag=$tag"
-            echo "exists=$exists"
+            echo "sha=$sha"
+            echo "run_id=$run_id"
           } >> "$GITHUB_OUTPUT"
-
-      - name: Lewati (versi sudah dirilis)
-        if: steps.ver.outputs.exists == 'true'
-        shell: bash
-        env:
-          TAG: ${{ steps.ver.outputs.tag }}
-        run: |
           {
-            echo "## Rilis dilewati"
-            echo
-            echo "Tag \`$TAG\` sudah ada, jadi tidak ada rilis baru."
-            echo "Untuk merilis, naikkan \`version\` di Cargo.toml dan tambahkan bagian versinya di CHANGELOG.md."
+            if [ "$release" = "true" ]; then
+              echo "## Rilis direncanakan: \`$tag\`"
+              echo
+              echo "Versi \`$version\` belum punya tag, artefak CI tersedia. Lanjut ke tahap publish."
+            else
+              echo "## Rilis dilewati"
+              echo
+              echo "Versi di Cargo.toml: \`$version\`."
+              echo
+              echo "$reason"
+            fi
           } >> "$GITHUB_STEP_SUMMARY"
 
-      - name: Catatan rilis dari CHANGELOG
-        if: steps.ver.outputs.exists == 'false'
-        shell: bash
-        env:
-          VERSION: ${{ steps.ver.outputs.version }}
-        run: python scripts/ci/step.py catatan -- python scripts/ci/release_notes.py "$VERSION" --out notes.md
-
-      - name: Pasang Rust stable
-        if: steps.ver.outputs.exists == 'false'
-        uses: dtolnay/rust-toolchain@stable
+  publish:
+    name: Terbitkan rilis
+    needs: plan
+    if: needs.plan.outputs.release == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write
+      actions: read
+    steps:
+      - name: Checkout commit yang dirilis
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
-          components: rustfmt, clippy
+          ref: ${{ needs.plan.outputs.sha }}
+          persist-credentials: false
 
-      - name: Cache dependensi
-        if: steps.ver.outputs.exists == 'false'
-        uses: Swatinem/rust-cache@v2
+      - name: Unduh artefak dari run CI
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: mashell-${{ needs.plan.outputs.version }}-windows-x64
+          run-id: ${{ needs.plan.outputs.run_id }}
+          github-token: ${{ github.token }}
+          path: dist
 
-      - name: Format dan lint
-        if: steps.ver.outputs.exists == 'false'
-        shell: bash
-        run: |
-          python scripts/ci/step.py fmt -- cargo fmt --all -- --check
-          python scripts/ci/step.py clippy -- cargo clippy --all-targets --locked -- -D warnings
+      - name: Cek SHA-256
+        run: python3 scripts/ci/step.py sha -- python3 scripts/ci/verify.py dist
 
-      - name: Build rilis
-        if: steps.ver.outputs.exists == 'false'
-        run: python scripts/ci/step.py build -- cargo build --release --locked
-
-      - name: Bungkus
-        id: pack
-        if: steps.ver.outputs.exists == 'false'
-        shell: bash
+      - name: Catatan rilis dari CHANGELOG
         env:
-          VERSION: ${{ steps.ver.outputs.version }}
-        run: |
-          python scripts/ci/step.py bungkus -- python scripts/ci/package.py "$VERSION" target/release/mashell.exe --out dist
-          echo "sha=$(cut -d' ' -f1 dist/mashell-$VERSION-windows-x64.zip.sha256)" >> "$GITHUB_OUTPUT"
-          echo "size=$(stat -c%s target/release/mashell.exe)" >> "$GITHUB_OUTPUT"
+          VERSION: ${{ needs.plan.outputs.version }}
+        run: python3 scripts/ci/step.py catatan -- python3 scripts/ci/release_notes.py "$VERSION" --out notes.md
 
       - name: Susun isi rilis
-        if: steps.ver.outputs.exists == 'false'
-        shell: bash
         env:
-          VERSION: ${{ steps.ver.outputs.version }}
-          SHA: ${{ steps.pack.outputs.sha }}
+          VERSION: ${{ needs.plan.outputs.version }}
         run: |
+          sha="$(cut -d' ' -f1 "dist/mashell-$VERSION-windows-x64.zip.sha256")"
           {
             cat notes.md
             echo
@@ -120,45 +144,39 @@ jobs:
             echo
             echo "Disarankan mengatur taskbar Windows ke sembunyi otomatis agar tidak tumpang tindih dengan bar."
             echo
-            echo "SHA-256 zip: \`$SHA\`"
+            echo "SHA-256 zip: \`$sha\`"
           } > release-body.md
+          echo "SHA=$sha" >> "$GITHUB_ENV"
 
       - name: Terbitkan rilis
-        if: steps.ver.outputs.exists == 'false'
-        shell: bash
         env:
-          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-          VERSION: ${{ steps.ver.outputs.version }}
-          TAG: ${{ steps.ver.outputs.tag }}
+          GH_TOKEN: ${{ github.token }}
+          VERSION: ${{ needs.plan.outputs.version }}
+          TAG: ${{ needs.plan.outputs.tag }}
+          SHA_COMMIT: ${{ needs.plan.outputs.sha }}
         run: |
           flags=()
-          # Selama versi masih 0.x, tandai sebagai pra-rilis.
-          case "$VERSION" in 0.*) flags+=(--prerelease) ;; esac
-          python scripts/ci/step.py terbit -- gh release create "$TAG" \
+          # Versi dengan akhiran (misalnya 0.2.0-rc.1) = pra-rilis. Versi biasa = rilis stabil (Latest).
+          case "$VERSION" in
+            *-*) flags+=(--prerelease) ;;
+            *) flags+=(--latest) ;;
+          esac
+          python3 scripts/ci/step.py terbit -- gh release create "$TAG" \
             "dist/mashell-$VERSION-windows-x64.zip" \
             "dist/mashell-$VERSION-windows-x64.zip.sha256" \
-            --target "$GITHUB_SHA" \
+            --target "$SHA_COMMIT" \
             --title "Mashell $TAG" \
             --notes-file release-body.md \
             "${flags[@]}"
 
-      - name: Ringkasan kegagalan
-        if: steps.ver.outputs.exists == 'false' && failure()
-        shell: bash
+      - name: Ringkasan rilis
+        if: success()
         env:
-          JOB_STATUS: failure
-          VERSION: ${{ steps.ver.outputs.version }}
-        run: python scripts/ci/report.py --title "Mashell Release" --row "Versi=\`$VERSION\`" --row "Tag=\`v$VERSION\`" --note "Rilis tidak terbit. Perbaiki penyebabnya lalu dorong lagi atau jalankan ulang workflow."
-
-      - name: Ringkasan
-        if: steps.ver.outputs.exists == 'false' && success()
-        shell: bash
-        env:
-          VERSION: ${{ steps.ver.outputs.version }}
-          TAG: ${{ steps.ver.outputs.tag }}
-          SHA: ${{ steps.pack.outputs.sha }}
-          SIZE: ${{ steps.pack.outputs.size }}
+          VERSION: ${{ needs.plan.outputs.version }}
+          TAG: ${{ needs.plan.outputs.tag }}
+          SHA_COMMIT: ${{ needs.plan.outputs.sha }}
         run: |
+          size="$(stat -c%s "dist/mashell-$VERSION-windows-x64.zip")"
           {
             echo "## Rilis terbit: Mashell $TAG"
             echo
@@ -166,12 +184,19 @@ jobs:
             echo "|---|---|"
             echo "| Versi | \`$VERSION\` |"
             echo "| Tag | \`$TAG\` |"
-            echo "| Commit | \`${GITHUB_SHA::7}\` |"
-            echo "| Ukuran mashell.exe | $((SIZE / 1024)) KB |"
+            echo "| Commit | \`${SHA_COMMIT::7}\` |"
+            echo "| Ukuran zip | $((size / 1024)) KB |"
             echo "| SHA-256 zip | \`$SHA\` |"
-            echo "| Halaman rilis | https://github.com/${GITHUB_REPOSITORY}/releases/tag/$TAG |"
+            echo "| Halaman rilis | https://github.com/${GH_REPO}/releases/tag/$TAG |"
             echo
             echo "### Isi rilis (dari CHANGELOG.md)"
             echo
             cat notes.md
           } >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Laporan kegagalan
+        if: failure()
+        env:
+          JOB_STATUS: failure
+          VERSION: ${{ needs.plan.outputs.version }}
+        run: python3 scripts/ci/report.py --title "Mashell Release" --row "Versi=\`$VERSION\`" --row "Tag=\`v$VERSION\`" --note "Rilis tidak terbit. Perbaiki penyebabnya lalu jalankan ulang workflow Release (Actions, Release, Run workflow)."

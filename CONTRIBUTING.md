@@ -39,7 +39,7 @@ agar bagian lain bisa dicek dengan `cargo check`.
 
 ## Pesan commit
 
-Pakai [Conventional Commits](https://www.conventionalcommits.org/id/v1.0.0/) berbahasa Indonesia,
+Pakai [Conventional Commits](https://www.conventionalcommits.org/en/v1.0.0/) berbahasa Indonesia,
 dan **jangan terlalu ringkas**: jelaskan apa yang berubah, kenapa perlu, dan cara mengujinya.
 
 ```
@@ -60,7 +60,7 @@ Lingkup contoh: `bar`, `launcher`, `dock`, `win`, `build`, `ci`, `docs`.
 - Catat tiap perubahan di bagian `[Belum dirilis]` pada `CHANGELOG.md`.
 - Merilis: naikkan `version` di `Cargo.toml`, jalankan `cargo check` (agar `Cargo.lock` ikut), pindahkan catatan ke
   bagian versi baru, lalu gabungkan ke `main`. Workflow **Release** membuat tag `vX.Y.Z` dan GitHub Release
-  otomatis. Selama versi 0.x rilis ditandai *pre-release*.
+  otomatis dari artefak CI yang lulus sebagai rilis stabil (Latest).
 
 ## Melaporkan bug atau mengusulkan fitur
 

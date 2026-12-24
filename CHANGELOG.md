@@ -1,8 +1,8 @@
 # Catatan perubahan
 
 Semua perubahan penting pada Mashell dicatat di sini. Format mengikuti
-[Keep a Changelog](https://keepachangelog.com/id-ID/1.1.0/) dan penomoran versi mengikuti
-[Semantic Versioning](https://semver.org/lang/id/).
+[Keep a Changelog](https://keepachangelog.com/en/1.1.0/) dan penomoran versi mengikuti
+[Semantic Versioning](https://semver.org/).
 
 ## Cara menaikkan versi
 
@@ -23,11 +23,32 @@ Workflow *Release* membuat tag dan GitHub Release otomatis, dengan isi dari bagi
 Rencana: dock (Tahap 3), widget musik dan polesan (Tahap 4), autostart dan rilis (Tahap 5).
 Lihat `docs/ROADMAP.md`.
 
+## [0.1.1] - 2026-12-24
+
+Perbaikan keamanan skrip CI, perapihan alur CI dan rilis, dan penyederhanaan panduan serah terima.
+
+### Berubah
+- **CI dipecah** menjadi job `changes`, `meta`, `fmt`, `lint`, `build`, dan satu gerbang `CI OK`. Bila
+  perubahan hanya dokumen atau pengaturan, format, lint, dan build dilewati. PR hanya perlu menunggu `CI OK`.
+- **Rilis memakai artefak dari run CI yang lulus**, tidak build ulang. Rilis terbit otomatis bila versi di
+  `Cargo.toml` naik dan tag belum ada, sebagai rilis stabil (Latest). Hanya versi dengan akhiran
+  (misalnya `0.2.0-rc.1`) yang ditandai pra-rilis. Zip dicek SHA-256-nya sebelum diterbitkan.
+- Semua GitHub Action dipin ke SHA commit penuh (Dependabot tetap memperbaruinya).
+- Cache dependensi hanya ditulis oleh `main`, PR hanya membaca.
+- Panduan serah terima antar akun disederhanakan: cukup `AGENTS.md`, `docs/PROGRESS.md`, dan satu pesan awal.
+
+### Diperbaiki
+- Temuan SonarCloud pada skrip CI: argumen versi, path berkas, dan program yang dijalankan kini divalidasi
+  (path harus di dalam folder kerja, versi harus berbentuk semver, program dibatasi `cargo`, `python`, `gh`).
+- `report.py` tidak lagi memakai hasil `main()` yang tidak mengembalikan apa pun.
+- README: tautan lencana platform dan Rust kini menuju halaman yang benar.
+
+### Dihapus
+- `scripts/handoff.ps1` dan aturan `.gitignore` untuk `handoff-pack.md`.
+
 ## [0.1.0] - 2026-12-24
 
-Rilis pertama yang bisa dipakai: bar atas dan launcher berjalan. Nama proyek **Mashell** (nama kerja
-sebelumnya "LiteShell"; folder data lama `%LOCALAPPDATA%\LiteShell` boleh dihapus). Tag v0.1.0 belum
-pernah terbit sebelum nama ini diganti, jadi perubahan nama masuk ke rilis ini. Diuji di Windows 10 Enterprise LTSC
+Rilis pertama yang bisa dipakai: bar atas dan launcher berjalan. Diuji di Windows 10 Enterprise LTSC
 21H2 (build 19044) pada Asus AIO V222UA dengan RAM 8 GB.
 
 ### Ditambahkan
@@ -49,7 +70,7 @@ pernah terbit sebelum nama ini diganti, jadi perubahan nama masuk ke rilis ini. 
   naik, Dependabot, template issue dan pull request, `CODEOWNERS`, `SECURITY.md`, `CONTRIBUTING.md`,
   `CODE_OF_CONDUCT.md`, lisensi GPL-3.0-only.
 - Ringkasan CI dan rilis memuat blok "Salin ke Claude" (konteks + potongan error) bila ada langkah gagal.
-- Dokumen untuk melanjutkan pekerjaan antar sesi dan akun: `AGENTS.md`, `docs/HANDOFF.md`, `scripts/handoff.ps1`,
+- Dokumen untuk melanjutkan pekerjaan antar sesi dan akun: `AGENTS.md`, `docs/HANDOFF.md`,
   `docs/PROGRESS.md`, `docs/ROADMAP.md`, `docs/ARCHITECTURE.md`, `docs/DECISIONS.md`, `docs/UI-SPEC.md`,
   `docs/GITHUB-SETUP.md`.
 - Skrip pengukuran RAM `scripts/measure.ps1`.
@@ -92,5 +113,6 @@ Tahap perencanaan dan proyek uji. Belum dirilis sebagai biner.
 - Dokumen perencanaan, screenshot target tampilan, dan proyek uji Slint (jendela kecil transparan bersudut
   membulat) untuk mengukur renderer.
 
-[Belum dirilis]: https://github.com/bimofakot/Mashell/compare/v0.1.0...HEAD
+[Belum dirilis]: https://github.com/bimofakot/Mashell/compare/v0.1.1...HEAD
+[0.1.1]: https://github.com/bimofakot/Mashell/compare/v0.1.0...v0.1.1
 [0.1.0]: https://github.com/bimofakot/Mashell/releases/tag/v0.1.0

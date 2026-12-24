@@ -1,10 +1,10 @@
 # Mashell
 
 [![CI](https://github.com/bimofakot/Mashell/actions/workflows/ci.yml/badge.svg)](https://github.com/bimofakot/Mashell/actions/workflows/ci.yml)
-[![Rilis](https://img.shields.io/github/v/release/bimofakot/Mashell?include_prereleases&label=rilis)](https://github.com/bimofakot/Mashell/releases)
+[![Rilis](https://img.shields.io/github/v/release/bimofakot/Mashell?label=rilis)](https://github.com/bimofakot/Mashell/releases/latest)
 [![Lisensi](https://img.shields.io/github/license/bimofakot/Mashell)](LICENSE)
-![Platform](https://img.shields.io/badge/platform-Windows%2010-0078d4)
-![Rust](https://img.shields.io/badge/Rust-tanpa%20webview-dea584)
+[![Platform](https://img.shields.io/badge/platform-Windows%2010-0078d4)](#persyaratan)
+[![Rust](https://img.shields.io/badge/Rust-tanpa%20webview-dea584)](https://www.rust-lang.org/)
 
 Bar atas, launcher aplikasi, dan dock bergaya Linux untuk Windows 10 yang **ringan**. Ditulis dengan Rust dan
 Slint, **tanpa webview, Electron, atau Chromium**. Dibuat untuk PC dengan RAM kecil yang kewalahan memakai
@@ -19,7 +19,7 @@ pengganti shell berbasis webview.
 Seelen UI memakai **753,2 MB** RAM di PC pengembang (Asus AIO V222UA, RAM 8 GB, Windows 10 LTSC), dan
 627,1 MB di antaranya adalah proses WebView2. Mashell menyingkirkan webview sama sekali.
 
-| | Seelen UI | Mashell v0.1.0 |
+| | Seelen UI | Mashell v0.1.1 |
 |---|---|---|
 | Bar atas | termasuk dalam angka total | 3,4 MB |
 | Bar + launcher | 753,2 MB (semua modul) | 11,3 MB (setelah 10 kali buka-tutup) |
@@ -47,7 +47,7 @@ Rincian dan alasan ada di [`docs/ROADMAP.md`](docs/ROADMAP.md). Riwayat perubaha
 
 ## Pasang
 
-1. Unduh `mashell-<versi>-windows-x64.zip` dari halaman [Releases](https://github.com/bimofakot/Mashell/releases).
+1. Unduh `mashell-<versi>-windows-x64.zip` dari rilis terbaru di halaman [Releases](https://github.com/bimofakot/Mashell/releases/latest).
 2. Cocokkan SHA-256 dengan berkas `.sha256` di halaman yang sama (opsional).
 3. Ekstrak, lalu jalankan `mashell.exe`.
 4. Disarankan: atur taskbar Windows ke **sembunyi otomatis** (Pengaturan, Personalisasi, Taskbar) agar tidak tumpang tindih.
@@ -105,7 +105,7 @@ Mengukur RAM: jalankan Mashell, lalu `pwsh scripts/measure.ps1` dan lihat kolom 
 | [`docs/DECISIONS.md`](docs/DECISIONS.md) | Keputusan dan alasannya |
 | [`docs/UI-SPEC.md`](docs/UI-SPEC.md) | Deskripsi tampilan target |
 | [`docs/PROGRESS.md`](docs/PROGRESS.md) | Posisi pekerjaan terakhir dan hasil uji |
-| [`docs/HANDOFF.md`](docs/HANDOFF.md) | Cara melanjutkan di sesi/akun Claude yang baru |
+| [`docs/HANDOFF.md`](docs/HANDOFF.md) | Melanjutkan pekerjaan di sesi atau akun Claude yang baru |
 | [`docs/GITHUB-SETUP.md`](docs/GITHUB-SETUP.md) | Pengaturan repositori yang harus dilakukan lewat web GitHub |
 | [`AGENTS.md`](AGENTS.md) | Aturan kerja untuk AI dan kontributor |
 
@@ -114,7 +114,7 @@ Mengukur RAM: jalankan Mashell, lalu `pwsh scripts/measure.ps1` dan lihat kolom 
 ```
 src/         kode Rust (win/ berisi semua pemanggilan Win32)
 ui/          tampilan Slint (bar, launcher)
-scripts/     pengukuran RAM, pembungkus pesan serah terima, skrip CI
+scripts/     pengukuran RAM dan skrip pendukung CI
 docs/        dokumentasi proyek
 .github/     workflow CI dan rilis, template issue dan pull request
 ```

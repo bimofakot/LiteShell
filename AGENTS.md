@@ -62,8 +62,8 @@ Tipe: `feat`, `fix`, `refactor`, `docs`, `chore`, `perf`, `test`. Lingkup contoh
 
 - Versi ada di `Cargo.toml` (Semantic Versioning). **Jangan buru-buru menaikkan MINOR (`0.x.0`).** Perbaikan dan penambahan kecil menaikkan PATCH (`0.1.x`). MINOR hanya untuk kemampuan besar yang utuh dan stabil, atau perubahan yang memutus perilaku lama. `1.0.0` bila sudah stabil. Tabel lengkap ada di atas `CHANGELOG.md`.
 - Setiap perubahan dicatat di `CHANGELOG.md` (bagian `[Belum dirilis]` dulu). Perbarui bersamaan dengan commit.
-- Merilis: naikkan versi di `Cargo.toml`, jalankan `cargo check` agar `Cargo.lock` ikut, pindahkan catatan ke bagian versi baru di `CHANGELOG.md`, commit, dorong ke `main`. Workflow `release.yml` membuat tag `vX.Y.Z` dan GitHub Release otomatis (pre-release selama 0.x). Jangan membuat tag manual.
-- Untuk serah terima antar sesi/akun, lihat `docs/HANDOFF.md`.
+- Merilis: naikkan versi di `Cargo.toml`, jalankan `cargo check` agar `Cargo.lock` ikut, pindahkan catatan ke bagian versi baru di `CHANGELOG.md`, commit, dorong ke `main`. Setelah CI di `main` lulus, workflow `release.yml` membuat tag `vX.Y.Z` dan GitHub Release stabil otomatis dari artefak CI. Jangan membuat tag manual.
+- Pindah sesi/akun Claude: lihat `docs/HANDOFF.md` (cukup baca `AGENTS.md` dan `docs/PROGRESS.md`).
 
 ## 6. Gaya kode
 

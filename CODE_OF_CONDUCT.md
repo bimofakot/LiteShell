@@ -1,6 +1,6 @@
 # Aturan perilaku
 
-Proyek ini mengadopsi semangat [Contributor Covenant 2.1](https://www.contributor-covenant.org/id/version/2/1/code_of_conduct/)
+Proyek ini mengadopsi semangat [Contributor Covenant 2.1](https://www.contributor-covenant.org/version/2/1/code_of_conduct/)
 dalam bentuk ringkas.
 
 ## Janji kami

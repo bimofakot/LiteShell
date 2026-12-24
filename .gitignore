@@ -4,8 +4,7 @@
 .vs/
 .idea/
 
-# Paket serah terima dan hasil bungkus lokal
-handoff-pack.md
+# Hasil bungkus lokal
 /dist
 
 # Log langkah CI lokal

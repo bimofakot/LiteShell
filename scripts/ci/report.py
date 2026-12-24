@@ -13,7 +13,6 @@ import json
 import os
 import pathlib
 import re
-import sys
 
 LOGS = pathlib.Path(".ci-logs")
 ANSI = re.compile(r"\x1b\[[0-9;?]*[A-Za-z]")
@@ -108,4 +107,4 @@ def main() -> None:
 
 
 if __name__ == "__main__":
-    sys.exit(main())
+    main()

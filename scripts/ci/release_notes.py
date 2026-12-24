@@ -12,6 +12,8 @@ import pathlib
 import re
 import sys
 
+from _safe import check_version, inside_cwd
+
 root = pathlib.Path(__file__).resolve().parents[2]
 
 
@@ -38,10 +40,13 @@ def main() -> None:
     ap.add_argument("version")
     ap.add_argument("--out")
     args = ap.parse_args()
+    version = check_version(args.version)
     text = (root / "CHANGELOG.md").read_text(encoding="utf-8")
-    body = extract(args.version, text)
+    body = extract(version, text)
     if args.out:
-        pathlib.Path(args.out).write_text(body + "\n", encoding="utf-8")
+        out = inside_cwd(args.out)
+        out.parent.mkdir(parents=True, exist_ok=True)
+        out.write_text(body + "\n", encoding="utf-8")
     else:
         sys.stdout.write(body + "\n")
 

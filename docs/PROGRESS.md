@@ -4,18 +4,15 @@ Perbarui file ini di akhir SETIAP sesi. Entri terbaru di atas.
 
 ## Status sekarang
 
-- Tahap 1 (bar atas): LULUS UJI di PC Andra, 24 Des 2026.
-- Tahap 2 (launcher): LULUS UJI putaran 2, 24 Des 2026. Versi **0.1.0** (bar + launcher, versi tidak diburu, lihat D21). Sisa kecil: tanda × sudah digeser ke tengah, menunggu konfirmasi visual Andra.
-- Infrastruktur repo (CI, rilis otomatis, template, LICENSE, SECURITY, CONTRIBUTING) ditulis 24 Des 2026, belum pernah berjalan di GitHub. Dorongan pertama yang menyentuh `Cargo.toml` akan membuat pre-release v0.1.0. CI bisa gagal di clippy karena kode Windows belum pernah di-lint di Windows.
-- 24 Des 2026 siang: CI pertama merah karena 2 error clippy di `src/win/shortcuts.rs` (sudah diperbaiki), proyek diganti nama jadi **Mashell**, ringkasan CI diberi blok "Salin ke Claude", Dependabot dikelompokkan.
-- Ganti akun Claude: baca `docs/HANDOFF.md`.
+- Versi **0.1.1** (24 Des 2026). Bar atas (Tahap 1) dan launcher (Tahap 2) LULUS UJI di PC Andra. Private 11,3 MB setelah 10 kali buka-tutup launcher.
+- CI dan rilis otomatis sudah berjalan di GitHub. CI lulus setelah dua error clippy diperbaiki. Rilis v0.1.0 terbit sebagai pra-rilis, v0.1.1 terbit otomatis sebagai rilis stabil setelah CI lulus.
+- Temuan SonarCloud pada skrip CI sudah ditangani di 0.1.1 (validasi argumen, SHA penuh untuk Action).
+- Sisa kecil: tanda × sudah digeser ke tengah, menunggu konfirmasi visual Andra.
 - Berikutnya: Tahap 3 (dock). Pola yang bisa dipakai ulang: jendela Slint tanpa bingkai + `win::window::set_tool_window` + timer pemantau di `launcher.rs`.
-- Aturan Andra: kalau ada error di tahap sebelumnya ia lapor dulu dan tidak menjalankan tahap berikutnya. Tahap 0 selesai dan terkonfirmasi (software renderer, transparansi dan sudut membulat benar di Windows 10).
-- Kode Tahap 1 sudah ditulis dan lolos check di Linux (UI + logika). Modul `src/win/*` lolos type-check terhadap crate `windows` 0.101 lewat probe terpisah, TAPI belum pernah dijalankan di Windows. Menunggu uji Andra.
-- Berikutnya: uji Tahap 1 di PC, perbaiki yang meleset, ukur RAM, lalu Tahap 2.
-- Repo GitHub: https://github.com/bimofakot/Mashell (sudah dibuat, tinggal diisi folder proyek ini).
-- OS: Windows 10 Enterprise LTSC 2021, 21H2, build 19044.7943.
-- Toolchain: Visual Studio Build Tools belum terpasang, `where link.exe` kosong. Rust juga belum dipastikan terpasang. Ini langkah pertama Tahap 0.
+- Aturan Andra: kalau ada error di tahap sebelumnya ia lapor dulu dan tidak menjalankan tahap berikutnya.
+- Repo: https://github.com/bimofakot/Mashell. OS uji: Windows 10 Enterprise LTSC 21H2 (build 19044.7943). Toolchain terpasang (rustc/cargo 1.100.1, MSVC Build Tools, Windows SDK 10.0.26100).
+- Pindah sesi atau akun Claude: lihat `docs/HANDOFF.md`.
+- Catatan teknis: modul `src/win/*` tidak bisa dibuild di Linux. Claude memeriksanya lewat probe terpisah, sehingga perilaku nyata di Windows hanya diketahui dari uji Andra dan hasil CI.
 
 ## Tahap 2, uji yang harus dilakukan Andra (setelah Tahap 1 lolos)
 
@@ -42,7 +39,6 @@ Batasan yang diketahui: belum menangani pesan callback appbar (aplikasi fullscre
 
 ## Tahap 0, kemajuan
 
-- [x] Toolchain terpasang di PC Andra: rustc/cargo 1.100.1, MSVC Build Tools (link.exe ada di folder VS 18 BuildTools, tidak ada di PATH global, itu normal karena rustc mencarinya sendiri), Windows SDK 10.0.26100.
 - [x] Proyek uji Slint 1.19.1 dibuat dan lolos `cargo check` + `clippy` di Linux. BELUM pernah dibuild di Windows.
 - [x] Build dan jalankan di PC Andra: berhasil.
 - [x] Ukur RAM renderer: software 3,8 MB private (WS 16,0), femtovg 31,8 MB private (WS 59,2).

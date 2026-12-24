@@ -1,7 +1,13 @@
 name: CI
 
-# Memeriksa setiap push ke main dan setiap pull request:
-# format, lint, build rilis, dan konsistensi versi dengan CHANGELOG.
+# Alur:
+#   changes  -> apakah perubahan menyentuh kode? (hanya dokumen = build dilewati)
+#   meta     -> versi dan CHANGELOG konsisten, skrip CI valid (murah, selalu jalan)
+#   fmt      -> rustfmt (Linux, cepat)
+#   lint     -> clippy (Windows, karena kode Win32 hanya terkompilasi di Windows)
+#   build    -> build rilis + paket zip (Windows), diunggah sebagai artefak
+#   ci-ok    -> satu pintu hasil; inilah yang diwajibkan di aturan cabang main
+# Rilis (release.yml) memakai artefak dari run CI ini, tidak build ulang.
 on:
   push:
     branches: [main]
@@ -14,57 +20,167 @@ permissions:
 
 concurrency:
   group: ci-${{ github.workflow }}-${{ github.ref }}
-  cancel-in-progress: true
+  # Run di main tidak dibatalkan: artefaknya dibutuhkan oleh workflow rilis.
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 env:
   CARGO_TERM_COLOR: always
+  CARGO_INCREMENTAL: "0"
+  RUST_BACKTRACE: short
 
 jobs:
-  build:
-    name: Build & lint (Windows)
+  changes:
+    name: Deteksi perubahan
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      code: ${{ steps.diff.outputs.code }}
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+
+      - name: Apakah kode berubah?
+        id: diff
+        env:
+          BASE: ${{ github.event_name == 'pull_request' && github.event.pull_request.base.sha || github.event.before }}
+          HEAD: ${{ github.sha }}
+        run: python3 scripts/ci/changes.py "${BASE:-0}" "$HEAD"
+
+  meta:
+    name: Versi dan skrip
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Versi punya catatan di CHANGELOG
+        run: |
+          version="$(python3 scripts/ci/verify.py scripts/ci/version.py)"
+          python3 scripts/ci/step.py versi -- python3 scripts/ci/release_notes.py "$version" --out .ci-logs/notes.md
+
+      - name: Skrip CI valid
+        run: python3 scripts/ci/step.py skrip -- python3 -m py_compile scripts/ci/*.py
+
+      - name: Laporan kegagalan
+        if: failure()
+        env:
+          JOB_STATUS: failure
+        run: python3 scripts/ci/report.py --title "Mashell CI - versi dan skrip" --row "Pemeriksaan=versi vs CHANGELOG, sintaks skrip"
+
+  fmt:
+    name: Format (rustfmt)
+    needs: changes
+    if: needs.changes.outputs.code == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Pasang Rust stable
+        uses: dtolnay/rust-toolchain@e3de266d830a87de7ef0d2a8fd0427848d6e58f1 # stable
+        with:
+          toolchain: stable
+          components: rustfmt
+
+      - name: rustfmt
+        run: python3 scripts/ci/step.py fmt -- cargo fmt --all -- --check
+
+      - name: Laporan kegagalan
+        if: failure()
+        env:
+          JOB_STATUS: failure
+        run: python3 scripts/ci/report.py --title "Mashell CI - format" --row "Pemeriksaan=cargo fmt --check"
+
+  lint:
+    name: Lint (clippy, Windows)
+    needs: changes
+    if: needs.changes.outputs.code == 'true'
     runs-on: windows-latest
     timeout-minutes: 30
     steps:
       - name: Checkout
-        uses: actions/checkout@v7
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
 
       - name: Pasang Rust stable
-        uses: dtolnay/rust-toolchain@stable
+        uses: dtolnay/rust-toolchain@e3de266d830a87de7ef0d2a8fd0427848d6e58f1 # stable
         with:
-          components: rustfmt, clippy
+          toolchain: stable
+          components: clippy
 
       - name: Cache dependensi
-        uses: Swatinem/rust-cache@v2
+        uses: Swatinem/rust-cache@2201cc584a476d1b508be977bbe4b7d1c7a52e9c # v2.9.3
+        with:
+          # Hanya main yang menulis cache, PR hanya membaca.
+          save-if: ${{ github.ref == 'refs/heads/main' }}
 
-      - name: Versi dan CHANGELOG konsisten
-        id: version
+      - name: clippy (peringatan dianggap error)
         shell: bash
-        run: |
-          version="$(python scripts/ci/version.py)"
-          echo "version=$version" >> "$GITHUB_OUTPUT"
-          python scripts/ci/step.py versi -- python scripts/ci/release_notes.py "$version" --out .ci-logs/notes.md
-
-      - name: Format (rustfmt)
-        run: python scripts/ci/step.py fmt -- cargo fmt --all -- --check
-
-      - name: Lint (clippy)
         run: python scripts/ci/step.py clippy -- cargo clippy --all-targets --locked -- -D warnings
 
+      - name: Laporan kegagalan
+        if: failure()
+        shell: bash
+        env:
+          JOB_STATUS: failure
+        run: python scripts/ci/report.py --title "Mashell CI - clippy" --row "Pemeriksaan=cargo clippy --all-targets --locked -D warnings"
+
+  build:
+    name: Build rilis (Windows)
+    needs: changes
+    if: needs.changes.outputs.code == 'true'
+    runs-on: windows-latest
+    timeout-minutes: 30
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Pasang Rust stable
+        uses: dtolnay/rust-toolchain@e3de266d830a87de7ef0d2a8fd0427848d6e58f1 # stable
+        with:
+          toolchain: stable
+
+      - name: Cache dependensi
+        uses: Swatinem/rust-cache@2201cc584a476d1b508be977bbe4b7d1c7a52e9c # v2.9.3
+        with:
+          save-if: ${{ github.ref == 'refs/heads/main' }}
+
+      - name: Baca versi
+        id: version
+        shell: bash
+        run: echo "version=$(python scripts/ci/version.py)" >> "$GITHUB_OUTPUT"
+
       - name: Build rilis
+        shell: bash
         run: python scripts/ci/step.py build -- cargo build --release --locked
 
       - name: Bungkus artefak
         id: pack
         shell: bash
+        env:
+          VERSION: ${{ steps.version.outputs.version }}
         run: |
-          python scripts/ci/step.py bungkus -- python scripts/ci/package.py "${{ steps.version.outputs.version }}" target/release/mashell.exe --out dist
+          python scripts/ci/step.py bungkus -- python scripts/ci/package.py "$VERSION" target/release/mashell.exe --out dist
           echo "size=$(stat -c%s target/release/mashell.exe)" >> "$GITHUB_OUTPUT"
 
       - name: Unggah artefak
-        uses: actions/upload-artifact@v7
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: mashell-${{ steps.version.outputs.version }}-windows-x64
           path: dist/*
+          if-no-files-found: error
           retention-days: 14
 
       - name: Ringkasan
@@ -77,5 +193,45 @@ jobs:
         run: |
           rows=(--row "Versi di Cargo.toml=\`${VERSION:-?}\`" --row "Rust=\`$(rustc --version)\`")
           if [ -n "$SIZE" ]; then rows+=(--row "Ukuran mashell.exe=$((SIZE / 1024)) KB"); fi
-          python scripts/ci/report.py --title "Mashell CI" --ok-text "lulus" "${rows[@]}" \
-            --note "Pemeriksaan: rustfmt, clippy (peringatan dianggap error), build rilis dengan \`--locked\`, dan bagian versi di CHANGELOG.md. Artefak build tersedia 14 hari di bagian *Artifacts* halaman ini."
+          python scripts/ci/report.py --title "Mashell CI - build rilis" --ok-text "lulus" "${rows[@]}" \
+            --note "Artefak (zip + SHA-256) tersedia 14 hari di bagian *Artifacts* halaman ini dan dipakai oleh workflow Release."
+
+  ci-ok:
+    name: CI OK
+    needs: [changes, meta, fmt, lint, build]
+    if: always()
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Periksa hasil semua job
+        env:
+          CODE: ${{ needs.changes.outputs.code }}
+          R_META: ${{ needs.meta.result }}
+          R_FMT: ${{ needs.fmt.result }}
+          R_LINT: ${{ needs.lint.result }}
+          R_BUILD: ${{ needs.build.result }}
+        run: |
+          {
+            echo "## Mashell CI"
+            echo
+            if [ "$CODE" = "true" ]; then
+              echo "Kode berubah: **ya**, semua pemeriksaan dijalankan."
+            else
+              echo "Kode berubah: **tidak** (hanya dokumen/pengaturan), jadi format, lint, dan build dilewati."
+            fi
+            echo
+            echo "| Job | Hasil |"
+            echo "|---|---|"
+            echo "| Versi dan skrip | $R_META |"
+            echo "| Format | $R_FMT |"
+            echo "| Lint (clippy) | $R_LINT |"
+            echo "| Build rilis | $R_BUILD |"
+          } >> "$GITHUB_STEP_SUMMARY"
+          fail=0
+          for r in "$R_META" "$R_FMT" "$R_LINT" "$R_BUILD"; do
+            case "$r" in success|skipped) ;; *) fail=1 ;; esac
+          done
+          if [ "$fail" -ne 0 ]; then
+            echo "Ada job yang gagal atau dibatalkan. Buka job yang merah, bagian ringkasannya memuat blok 'Salin ke Claude'." >> "$GITHUB_STEP_SUMMARY"
+            exit 1
+          fi

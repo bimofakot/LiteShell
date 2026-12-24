@@ -41,7 +41,7 @@ mashell/
 │  ├─ launcher.slint
 │  └─ dock.slint            # (rencana, Tahap 3)
 ├─ docs/
-├─ scripts/                 # measure.ps1, handoff.ps1, ci/*.py
+├─ scripts/                 # measure.ps1, ci/*.py (skrip pendukung CI dan rilis)
 └─ .github/                 # workflow CI dan rilis, template, dependabot
 ```
 

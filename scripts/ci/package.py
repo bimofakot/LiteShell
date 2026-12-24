@@ -7,8 +7,9 @@ Pemakaian:
 import argparse
 import hashlib
 import pathlib
-import sys
 import zipfile
+
+from _safe import check_version, die, inside_cwd
 
 root = pathlib.Path(__file__).resolve().parents[2]
 
@@ -20,13 +21,14 @@ def main() -> None:
     ap.add_argument("--out", default="dist")
     args = ap.parse_args()
 
-    exe = pathlib.Path(args.exe)
-    if not exe.is_file():
-        sys.exit(f"berkas tidak ditemukan: {exe}")
-    out = pathlib.Path(args.out)
+    version = check_version(args.version)
+    exe = inside_cwd(args.exe, must_exist=True)
+    if not exe.is_file() or exe.name != "mashell.exe":
+        die("berkas yang dibungkus harus mashell.exe")
+    out = inside_cwd(args.out)
     out.mkdir(parents=True, exist_ok=True)
 
-    name = f"mashell-{args.version}-windows-x64"
+    name = f"mashell-{version}-windows-x64"
     zip_path = out / f"{name}.zip"
     extras = ["README.md", "LICENSE", "CHANGELOG.md"]
     with zipfile.ZipFile(zip_path, "w", zipfile.ZIP_DEFLATED) as z:
