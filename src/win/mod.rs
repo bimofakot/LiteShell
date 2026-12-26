@@ -15,6 +15,11 @@ pub mod shortcuts;
 pub mod sysinfo;
 #[cfg(windows)]
 pub mod window;
+#[cfg(windows)]
+pub mod windows_watch;
+
+// Logika murni, ikut dibuild dan dites di semua platform.
+pub mod window_filter;
 
 #[cfg(not(windows))]
 mod stub;

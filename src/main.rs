@@ -3,6 +3,7 @@
 #![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
 
 mod appcache;
+mod config;
 mod handle;
 mod launcher;
 mod log;
@@ -54,6 +55,11 @@ fn build_cache() {
 fn main() -> Result<(), slint::PlatformError> {
     if std::env::args().any(|a| a == "--build-cache") {
         build_cache();
+        return Ok(());
+    }
+    if std::env::args().any(|a| a == "--debug-windows") {
+        // Mode uji potongan 2 dock: hasilnya ada di mashell.log.
+        win::windows_watch::run_diagnostic(30);
         return Ok(());
     }
     // Apapun yang terjadi, jangan tinggalkan ruang layar yang "hilang".

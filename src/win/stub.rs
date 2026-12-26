@@ -85,3 +85,25 @@ pub mod sysinfo {
         pub minute: u16,
     }
 }
+
+#[allow(dead_code)]
+pub mod windows_watch {
+    #[derive(Debug, Clone)]
+    pub struct AppWindow {
+        pub hwnd: isize,
+        pub title: String,
+        pub exe: String,
+    }
+    pub fn list_windows() -> Vec<AppWindow> {
+        Vec::new()
+    }
+    pub fn foreground() -> isize {
+        0
+    }
+    pub fn activate(_hwnd: isize) {}
+    pub fn start(_on_event: impl Fn() + 'static) -> usize {
+        0
+    }
+    pub fn stop() {}
+    pub fn run_diagnostic(_seconds: u64) {}
+}
