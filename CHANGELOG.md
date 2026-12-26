@@ -20,10 +20,17 @@ Workflow *Release* membuat tag dan GitHub Release otomatis, dengan isi dari bagi
 
 ## [Belum dirilis]
 
-Rencana: dock (Tahap 3), widget musik dan polesan (Tahap 4), autostart dan rilis (Tahap 5).
+Rencana: klik dan Recycle Bin dock (Tahap 3), widget musik dan polesan (Tahap 4), autostart dan rilis (Tahap 5).
 Lihat `docs/ROADMAP.md`.
 
+## [0.1.2] - 2026-12-27
+
 ### Ditambah
+- Pembaruan otomatis (D35, menggantikan D28): `src/update.rs` memeriksa rilis terbaru di GitHub (~15 detik setelah start, lalu sehari sekali),
+  mengunduh `mashell.exe` dan `mashell.exe.sha256` lewat `curl.exe` bawaan Windows (HTTPS saja), mencocokkan SHA-256, lalu menukar exe
+  saat start berikutnya atau lewat pil "Update X: mulai ulang" di bar. Exe lama jadi `mashell.exe.old` dan dikembalikan bila penukaran gagal.
+  `check_updates = false` di atas `config.toml` mematikannya (bawaan aktif). SHA-256 sendiri diimplementasikan (dites dengan vektor baku),
+  tanpa dependensi baru. Pembaruan pertama baru bisa dibuktikan saat rilis setelah 0.1.2 terbit.
 - Tahap 3 (dock), potongan 3: `ui/dock.slint` dan `src/dock.rs`, pil dock di bawah tengah layar (tanpa taskbar, Alt+Tab, dan rebutan fokus).
   Ikon pin dari `config.toml` dibuat proses anak `--build-cache` ke `%LOCALAPPDATA%\Mashell\pins.cache` (proses utama hanya membaca,
   pin tanpa ikon tampil dengan huruf awal). Jendela dikelompokkan per exe dengan penghitung (tampil bila 2 jendela atau lebih),
@@ -167,6 +174,7 @@ Tahap perencanaan dan proyek uji. Belum dirilis sebagai biner.
 - Dokumen perencanaan, screenshot target tampilan, dan proyek uji Slint (jendela kecil transparan bersudut
   membulat) untuk mengukur renderer.
 
-[Belum dirilis]: https://github.com/bimofakot/Mashell/compare/v0.1.1...HEAD
+[Belum dirilis]: https://github.com/bimofakot/Mashell/compare/v0.1.2...HEAD
+[0.1.2]: https://github.com/bimofakot/Mashell/compare/v0.1.1...v0.1.2
 [0.1.1]: https://github.com/bimofakot/Mashell/compare/v0.1.0...v0.1.1
 [0.1.0]: https://github.com/bimofakot/Mashell/releases/tag/v0.1.0
