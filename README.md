@@ -43,7 +43,7 @@ Rincian dan alasan ada di [`docs/ROADMAP.md`](docs/ROADMAP.md). Riwayat perubaha
 ## Persyaratan
 
 - Windows 10. Diuji di Windows 10 Enterprise LTSC 21H2 (build 19044). Versi Windows lain belum diuji.
-- Tidak perlu hak admin, tidak membuat koneksi jaringan.
+- Tidak perlu hak admin. Satu-satunya koneksi jaringan adalah cek pembaruan ke github.com (bisa dimatikan, lihat bagian Pembaruan).
 
 ## Pasang
 
@@ -63,6 +63,18 @@ Rilis berisi dua berkas: `mashell.exe` dan `mashell.exe.sha256`. Tidak ada insta
 Rilis lama (0.1.1 dan sebelumnya) berbentuk zip: ekstrak dulu, `mashell.exe` ada di dalamnya.
 
 Belum ada autostart. Agar jalan otomatis, taruh pintasan `mashell.exe` di folder `shell:startup`.
+
+## Pembaruan
+
+Mulai 0.1.2 Mashell memeriksa rilis terbaru di GitHub sekitar 15 detik setelah dijalankan, lalu sehari sekali. Bila ada versi stabil yang lebih baru, `mashell.exe` dan `mashell.exe.sha256` diunduh lewat `curl.exe` bawaan Windows (HTTPS saja), SHA-256 dicocokkan, lalu pil **Update X: mulai ulang** muncul di bar. Klik pil itu, atau cukup jalankan Mashell lagi: exe lama diganti nama `mashell.exe.old` dan versi baru berjalan. Hasil cek dicatat di `%LOCALAPPDATA%\Mashell\mashell.log`.
+
+Folder tempat `mashell.exe` berada harus bisa ditulis tanpa admin (jangan di `C:\Program Files`). Rilis 0.1.1 dan sebelumnya belum punya fitur ini, jadi pasang 0.1.2 sekali secara manual.
+
+Untuk mematikan, tambahkan baris ini di bagian paling atas `%APPDATA%\Mashell\config.toml` (sebelum `[[pin]]` pertama):
+
+```toml
+check_updates = false
+```
 
 **Mencopot:** tutup Mashell, hapus `mashell.exe` (dan pintasannya bila ada), lalu hapus `%LOCALAPPDATA%\Mashell`.
 
