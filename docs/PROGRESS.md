@@ -5,9 +5,8 @@ Perbarui file ini di akhir SETIAP sesi. Jaga tetap pendek: log sesi dan daftar u
 ## Status sekarang
 
 - Versi **0.1.1**. Bar atas (Tahap 1) dan launcher (Tahap 2) lulus uji di PC Andra. CI dan rilis otomatis berjalan.
-- **PR rilis `.exe` tanpa zip (D33)** sudah disiapkan (branch `ci/rilis-exe`, menunggu CI hijau dan merge): `package.py`, `verify.py`, `report.py`,
-  `ci.yml`, `release.yml`, README, CHANGELOG. Teruji di sandbox: `package.py` dan `verify.py` (jalur sukses, SHA tidak cocok, path keluar
-  folder, versi salah), YAML kedua workflow valid. Belum teruji di Actions: format baru baru terpakai penuh saat versi naik dan rilis terbit.
+- **Rilis `.exe` tanpa zip (D33)** sudah di-merge ke `main` (#7) dan CI hijau. `GITHUB-SETUP.md` sudah selaras. Format baru baru terpakai penuh
+  saat versi naik dan rilis terbit.
 - **Tahap 3 (dock)**: potongan 1 (`src/config.rs`) dan potongan 2 (`src/win/windows_watch.rs`, `window_filter.rs`) selesai. Potongan 2 LULUS UJI
   `--debug-windows` (26 Des 2026): hook terpasang 4, daftar jendela benar, buka/tutup/fokus tercatat. Keduanya belum terhubung ke UI.
 - Temuan log: satu aksi memicu banyak event beruntun (perlu debounce), urutan daftar mengikuti z-order dan berubah tiap fokus pindah,
@@ -20,13 +19,11 @@ Perbarui file ini di akhir SETIAP sesi. Jaga tetap pendek: log sesi dan daftar u
 
 ## Langkah berikutnya
 
-1. Merge PR rilis `.exe` setelah `CI OK` hijau. Setelah merge (docs langsung ke `main`, D31): selaraskan `docs/GITHUB-SETUP.md`
-   (bagian "Alur CI dan rilis" masih menyebut zip) dan tandai D33 di ROADMAP bila perlu. Jangan ubah DECISIONS.md tanpa bertanya.
-2. Potongan 3 dock: `ui/dock.slint`, `src/dock.rs`, ikon pin lewat proses anak ke `pins.cache` (D34), pengelompokan per exe, debounce `slint::Timer`.
-3. Potongan 4: klik buka/aktifkan (`windows_watch::activate`), Recycle Bin.
-4. Potongan ketahanan: `TaskbarCreated`, `ABN_POSCHANGED`, `ABN_FULLSCREENAPP`, naikkan lagi topmost, cek DPI (lihat ROADMAP Tahap 3).
-5. Tunggu jawaban Andra soal Q16 (pembaruan otomatis) sebelum menyentuh D28.
-6. Uji format rilis baru: saat versi naik berikutnya, periksa halaman rilis berisi `mashell.exe` + `mashell.exe.sha256` dan cocokkan hash dengan perintah di README.
+1. Potongan 3 dock: `ui/dock.slint`, `src/dock.rs`, ikon pin lewat proses anak ke `pins.cache` (D34), pengelompokan per exe, debounce `slint::Timer`.
+2. Potongan 4: klik buka/aktifkan (`windows_watch::activate`), Recycle Bin.
+3. Potongan ketahanan: `TaskbarCreated`, `ABN_POSCHANGED`, `ABN_FULLSCREENAPP`, naikkan lagi topmost, cek DPI (lihat ROADMAP Tahap 3).
+4. Tunggu jawaban Andra soal Q16 (pembaruan otomatis) sebelum menyentuh D28.
+5. Uji format rilis baru: saat versi naik berikutnya, periksa halaman rilis berisi `mashell.exe` + `mashell.exe.sha256` dan cocokkan hash dengan perintah di README.
 
 ## Pengukuran yang sudah ada
 

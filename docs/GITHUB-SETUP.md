@@ -54,8 +54,9 @@ Template issue memakai label `bug` dan `enhancement`, dan Dependabot memakai `de
 ## Alur CI dan rilis (ringkas)
 
 - Push atau PR ke `main`: CI mendeteksi apakah kode berubah. Hanya dokumen = format, lint, dan build dilewati.
-- CI di `main` lulus dan versi di `Cargo.toml` naik, tag belum ada: **Release** mengunduh zip dari run CI tadi,
-  cek SHA-256, lalu membuat tag dan GitHub Release stabil (Latest). Tidak build ulang.
+- CI di `main` lulus dan versi di `Cargo.toml` naik, tag belum ada: **Release** mengunduh artefak (`mashell.exe` dan
+  `mashell.exe.sha256`, tanpa zip, D33) dari run CI tadi, cek SHA-256, lalu membuat tag dan GitHub Release stabil (Latest).
+  Tidak build ulang.
 - Versi sudah punya tag: Release dilewati dan alasannya ditulis di ringkasan.
 - Rilis lama yang berstatus pra-rilis: buka halaman rilis, Edit, hilangkan centang pre-release, centang Latest bila perlu.
 
@@ -64,4 +65,5 @@ Template issue memakai label `bug` dan `enhancement`, dan Dependabot memakai `de
 1. Tab **Actions**: **CI** hijau (job yang dilewati wajar bila hanya dokumen).
 2. **Release** menulis ringkasan "Rilis terbit" atau "Rilis dilewati" beserta alasannya.
 3. Tab **Security** dan **Insights, Community Standards**: semua butir hijau.
-4. Pasang zip dari halaman Releases ke PC untuk memastikan jalan.
+4. Unduh `mashell.exe` dari halaman Releases ke PC, cocokkan hash dengan `mashell.exe.sha256` (perintah di README), lalu jalankan.
+   Rilis 0.1.1 dan sebelumnya masih berbentuk zip.
