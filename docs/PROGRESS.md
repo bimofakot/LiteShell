@@ -49,9 +49,11 @@ Perbarui blok ini di akhir SETIAP sesi (dan tampilkan juga di balasan terakhir).
 Lanjutkan proyek Mashell, Tahap 3 (dock), potongan 3: ui/dock.slint dan src/dock.rs (pil dock, ikon pin dari config.toml,
 titik penanda aplikasi aktif memakai windows_watch + window_filter, debounce dengan slint::Timer). Satu topik satu branch satu PR.
 
-Status git: PR fix/bar-alt-tab (Alt+Tab) dan docs/alur-pr-dan-prompt dikerjakan Andra, cek `git log origin/main` dulu agar tidak mengulang.
-Hasil uji yang ditunggu: Alt+Tab, ikon bar terpusat, log `--debug-windows` (hook terpasang: 4, daftar jendela benar). Bila ada yang gagal,
-perbaiki itu lebih dulu sebelum potongan 3.
+Cara kerja: baca dari project knowledge (GitHub sync, sudah disinkronkan Andra). Jangan git clone kecuali benar-benar dibutuhkan
+(build/uji/zip), dan minta izin Andra dulu sebelum clone. Sumber kebenaran ada di repo, bukan memori.
+Status git: PR Alt+Tab (#4) dan docs alur PR (#5) sudah merge dan CI hijau, Alt+Tab terkonfirmasi beres. Cek `git log` di main agar tidak mengulang.
+Belum terkonfirmasi: ikon bar terpusat (wifi), log `--debug-windows` (hook terpasang: 4, daftar jendela benar). Tanyakan hasilnya
+ke Andra; bila gagal, perbaiki dulu sebelum potongan 3.
 Keputusan terbuka: Q13 (default cek pembaruan), Q14 (gaya logo). Jangan ubah keputusan DECISIONS.md tanpa bertanya.
 File kunci: AGENTS.md, docs/PROGRESS.md, docs/ARCHITECTURE.md (bagian dock), src/win/windows_watch.rs, src/win/window_filter.rs, src/config.rs.
 ```

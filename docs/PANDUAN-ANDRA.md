@@ -12,7 +12,7 @@ sinkron memori, dan pindah akun. Teks acuan untuk Project ada di sini, jadi akun
    ```powershell
    git switch main; git pull --ff-only
    git switch -c fix/contoh
-   pwsh scripts/apply-zip.ps1
+   pwsh -NoProfile -ExecutionPolicy Bypass -File scripts/apply-zip.ps1
    cargo fmt --check; cargo clippy --all-targets; cargo test
    cargo run --release        # uji manual sesuai catatan agent
    git add <file yang disebut agent>
@@ -25,7 +25,7 @@ sinkron memori, dan pindah akun. Teks acuan untuk Project ada di sini, jadi akun
    ```
 
    Jalankan sampai uji manual, lihat hasilnya. Bila ada yang gagal, jangan commit dan jangan push, lapor ke agent (templat di bagian 5).
-   Lanjutkan ke `git add` dan seterusnya hanya bila semua hijau. Satu kali saja, sebelum `scripts/apply-zip.ps1` ada di repo:
+   Lanjutkan ke `git add` dan seterusnya hanya bila semua hijau. Bila PowerShell menolak skrip (execution policy), bentuk `-ExecutionPolicy Bypass` di atas sudah menanganinya untuk satu proses saja. Satu kali saja, sebelum `scripts/apply-zip.ps1` ada di repo:
    salin skrip itu dari zip pertama ke folder `scripts/` secara manual.
 3. Buka halaman PR (alamatnya dicetak oleh `git push`, atau tab Pull requests di GitHub). Isi dengan blok 2:
 
@@ -52,8 +52,9 @@ Pull request title and description, dan "Automatically delete head branches" akt
 
 ## 2. Menyiapkan akun (sekali per akun)
 
-Prinsipnya: satu jalur kerja. Agent bekerja di clone repo di sandbox (bisa edit, uji, dan membuat zip). Sinkronisasi GitHub di Project
-hanya salinan baca untuk chat tanpa sandbox, supaya agent tidak mengerjakan atau membaca hal yang sama dua kali.
+Prinsipnya: satu jalur kerja. Project knowledge (sinkronisasi GitHub) adalah sumber bacaan utama, jadi selalu tekan "Sync now"
+sebelum chat baru. Agent tidak boleh `git clone` kecuali benar-benar dibutuhkan (build, uji, membuat zip) dan harus minta izin dulu.
+Dengan begitu tidak ada pekerjaan atau bacaan ganda.
 
 1. **Buat Project** bernama `Mashell`.
 2. **Isi Project instructions** dengan teks ini (acuan tunggal, salin persis). Aturan kerja sebenarnya ada di `AGENTS.md`,
@@ -64,8 +65,8 @@ hanya salinan baca untuk chat tanpa sandbox, supaya agent tidak mengerjakan atau
    Bahasa: Indonesia, santai tapi jelas.
    Sumber kebenaran: repo bimofakot/Mashell (AGENTS.md dan docs/PROGRESS.md), bukan ingatan chat.
    Awal sesi: ikuti bagian "Awal sesi" di AGENTS.md, lalu kerjakan "Prompt sesi berikutnya" di docs/PROGRESS.md.
-   Satu jalur kerja: bekerja di clone repo di sandbox. Jangan membaca ulang dari sinkronisasi GitHub Project bila clone ada,
-   dan jangan mengulang pekerjaan yang tercatat selesai di PROGRESS.md.
+   Prioritas: baca dari project knowledge (GitHub sync). Jangan git clone kecuali benar-benar dibutuhkan, dan minta izin Andra dulu.
+   Jangan mengulang pekerjaan yang tercatat selesai di PROGRESS.md. Memori tidak penting: semua ada di repo.
    Aturan lengkap, serah hasil (zip + blok PowerShell), alur PR, dan gaya commit ada di AGENTS.md. Ikuti itu.
    ```
 

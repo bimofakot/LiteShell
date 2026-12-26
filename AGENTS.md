@@ -33,9 +33,12 @@ Mashell (nama kerja, boleh diganti) adalah pengganti Seelen UI yang ringan untuk
 ## 4. Alur setiap sesi
 
 Awal sesi:
-1. Satu jalur kerja, jangan dobel. Tempat bekerja adalah clone repo di sandbox. Bila folder clone dari sesi sebelumnya masih ada,
-   jalankan `git fetch origin` dan `git switch main` lalu `git reset --hard origin/main`, jangan clone ulang. Sinkronisasi
-   GitHub di Project hanya cadangan untuk chat tanpa sandbox. Jangan membaca file dari keduanya.
+1. Satu jalur kerja, jangan dobel. Prioritas utama adalah project knowledge (sinkronisasi GitHub di Project). Andra selalu
+   menyinkronkannya dulu ("Sync now") di akun yang dipakai. Baca AGENTS.md, PROGRESS.md, dan file lain dari sana lebih dulu.
+   Jangan menjalankan `git clone` kecuali benar-benar dibutuhkan (misalnya perlu build, uji, atau membuat zip), dan minta izin
+   Andra dulu. Baru setelah disetujui boleh clone. Bila sudah ada clone dari sesi yang sama, pakai itu (`git fetch origin`,
+   `git reset --hard origin/main`), jangan clone ulang dan jangan membaca file yang sama dari dua tempat.
+   Memori chat tidak penting untuk kelangsungan proyek: semua sumber kebenaran ada di repo.
 2. Baca file sesuai urutan di atas. Cek `git log origin/main` dan "Prompt sesi berikutnya" di PROGRESS.md supaya tidak mengulang
    pekerjaan yang sudah selesai atau sudah di-merge.
 3. Ringkas ke Andra dalam 3-5 kalimat: tahap sekarang, apa yang sudah jalan, apa tugas berikutnya. Lalu langsung mulai.
@@ -68,7 +71,7 @@ Isi serah hasil:
   ````text
   git switch main; git pull --ff-only
   git switch -c fix/contoh
-  pwsh scripts/apply-zip.ps1
+  pwsh -NoProfile -ExecutionPolicy Bypass -File scripts/apply-zip.ps1
   cargo fmt --check; cargo clippy --all-targets; cargo test
   git add <file satu per satu>
   @"
