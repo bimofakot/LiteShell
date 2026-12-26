@@ -37,3 +37,22 @@ pub fn spawn_self_hidden(arg: &str) -> Option<std::process::Child> {
         .spawn()
         .ok()
 }
+
+/// Jalankan program konsol tanpa jendela dan tunggu selesai. `Some((sukses, stdout))`, atau `None`
+/// bila program tidak bisa dijalankan. Dipakai untuk `curl.exe` (pembaruan).
+pub fn run_hidden(program: &str, args: &[&str]) -> Option<(bool, String)> {
+    use std::os::windows::process::CommandExt;
+    use std::process::Stdio;
+    const CREATE_NO_WINDOW: u32 = 0x0800_0000;
+    const BELOW_NORMAL_PRIORITY_CLASS: u32 = 0x0000_4000;
+    let out = std::process::Command::new(program)
+        .args(args)
+        .stdin(Stdio::null())
+        .creation_flags(CREATE_NO_WINDOW | BELOW_NORMAL_PRIORITY_CLASS)
+        .output()
+        .ok()?;
+    Some((
+        out.status.success(),
+        String::from_utf8_lossy(&out.stdout).into_owned(),
+    ))
+}

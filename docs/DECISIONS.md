@@ -39,6 +39,7 @@ Format: keputusan, alasan, status. Perubahan keputusan ditambahkan sebagai entri
 | D32 | Serah hasil: judul dan deskripsi PR di satu blok teks di chat mengikuti `pull_request_template.md`, tanpa `Set-Clipboard` (mengubah AGENTS 4a). Pesan commit: subjek maks 72 karakter, badan 2 sampai 4 baris berisi apa dan kenapa | Permintaan Andra, 26 Des 2026. Mudah dibaca Andra, senior, dan tim. |
 | D33 | Rilis berisi `mashell.exe` dan satu berkas `.sha256`, tanpa zip. Catatan rilis memuat tautan ke LICENSE dan README. Kode sumber tetap tersedia lewat arsip otomatis GitHub (syarat GPL). Status: disetujui, diterapkan lewat PR workflow (`package.py`, `verify.py`, `ci.yml`, `release.yml`) | Permintaan Andra, 26 Des 2026. Isi zip hanya salinan berkas repo. |
 | D34 | Dock: ikon pin dibuat oleh proses anak `--build-cache` ke berkas terpisah (`pins.cache`), proses utama hanya membaca (pin tanpa ikon tampil dengan huruf awal). Jendela dikelompokkan per exe dengan penghitung, klik berulang berganti antar jendela. Urutan ikon tetap: pin sesuai `config.toml`, lalu aplikasi lain. Urutan z-order dari `windows_watch` tidak dipakai langsung | Disetujui Andra, 26 Des 2026. Alasan: konsisten dengan D20 (RAM) dan log `--debug-windows` (urutan berubah tiap fokus pindah, Chrome muncul dua kali). |
+| D35 | Pembaruan otomatis (menggantikan D28 yang hanya memberi tahu): cek `releases/latest` di GitHub sekali ~15 detik setelah start lalu sehari sekali, unduh `mashell.exe` dan `mashell.exe.sha256` dari rilis yang sama lewat `curl.exe` bawaan Windows 10 (HTTPS saja, tanpa dependensi baru dan tanpa kode Win32 baru), cocokkan SHA-256, simpan di `%LOCALAPPDATA%\Mashell\update\`. Exe ditukar saat Mashell dimulai berikutnya (exe lama diganti nama `mashell.exe.old`, dikembalikan bila gagal) atau lewat pil "Update X: mulai ulang" di bar. Hanya rilis stabil. `check_updates = false` di bagian atas `config.toml` mematikannya, bawaan aktif (menjawab Q13 dan Q16). SHA-256 melindungi dari unduhan rusak, bukan dari rilis yang dipalsukan di akun GitHub | Disetujui Andra, 27 Des 2026: ingin pembaruan dinyalakan dulu agar rilis berikutnya bisa dibuktikan langsung. Dipilih `curl.exe` karena ada di Windows 10 LTSC dan menghindari FFI WinHTTP yang tidak bisa diuji di sandbox Linux. |
 | D15 | Repo: https://github.com/bimofakot/Mashell | Dibuat Andra, 24 Des 2026. |
 
 ## Pertanyaan terbuka
@@ -57,7 +58,7 @@ Format: keputusan, alasan, status. Perubahan keputusan ditambahkan sebagai entri
 | Q10 | TERJAWAB, lihat D28 | selesai |
 | Q11 | TERJAWAB, lihat D27 | selesai |
 | Q12 | TERJAWAB, lihat D29 | selesai |
-| Q13 | Cek pembaruan: nilai bawaan `check_updates` aktif atau mati? Usul agent: aktif (hanya memberi tahu, tidak mengunduh) | Tahap 5 |
+| Q13 | TERJAWAB, lihat D35 (aktif) | selesai |
 | Q14 | Gaya logo Mashell (bentuk, warna, kesan). Agent bisa mengajukan 2 sampai 3 usulan SVG | Tahap 5 |
 | Q15 | Taskbar disembunyikan sepenuhnya (D26) tetapi system tray ditunda (D5): ikon aplikasi latar jadi tidak terjangkau. Pilihan: tetap auto-hide (D9), atau tray minimal sendiri. Seelen UI menutup celah ini dengan plugin tray | Sebelum Tahap 5 mengerjakan D26 |
-| Q16 | Pembaruan otomatis: unduh `mashell.exe` rilis terbaru, cocokkan SHA-256, tukar saat start berikutnya. Mengubah D28 (yang hanya memberi tahu). Usul: dimajukan setelah rilis `.exe` tunggal (D33) | Menunggu persetujuan Andra |
+| Q16 | TERJAWAB, lihat D35 (unduh dan tukar otomatis) | selesai |

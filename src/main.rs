@@ -9,6 +9,7 @@ mod dock_model;
 mod handle;
 mod launcher;
 mod log;
+mod update;
 mod win;
 
 slint::include_modules!();
@@ -89,6 +90,10 @@ fn main() -> Result<(), slint::PlatformError> {
         win::windows_watch::run_diagnostic(30);
         return Ok(());
     }
+    // Pembaruan tertunda ditukar sebelum apa pun dibuat. Bila berhasil, exe baru sudah berjalan.
+    if update::apply_pending_and_relaunch() {
+        return Ok(());
+    }
     // Apapun yang terjadi, jangan tinggalkan ruang layar yang "hilang".
     let default_hook = std::panic::take_hook();
     std::panic::set_hook(Box::new(move |info| {
@@ -107,6 +112,18 @@ fn main() -> Result<(), slint::PlatformError> {
     bar.on_volume_clicked(|| open_or_log("ms-settings:sound"));
     bar.on_notify_clicked(|| open_or_log("ms-actioncenter:"));
     bar.on_settings_clicked(|| open_or_log("ms-settings:"));
+    bar.on_update_clicked(|| {
+        update::request_restart();
+        quit();
+    });
+    if config::load_check_updates() {
+        let weak = bar.as_weak();
+        update::start_background(move |version| {
+            let _ = weak.upgrade_in_event_loop(move |bar| {
+                bar.set_update_text(format!("Update {version}: mulai ulang").into());
+            });
+        });
+    }
 
     let user = win::sysinfo::user_name();
     launcher::init(&user)?;
@@ -179,5 +196,6 @@ fn main() -> Result<(), slint::PlatformError> {
     dock::shutdown();
     win::appbar::unregister();
     log::info("Mashell selesai");
+    update::relaunch_if_requested();
     result
 }

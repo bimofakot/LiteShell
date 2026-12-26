@@ -87,6 +87,9 @@ Isi serah hasil:
   ````
 
   Tulis uji manual yang harus dilakukan Andra SEBELUM `git push`, sebagai langkah terpisah bila perlu menunggu hasil.
+  Sebelum setiap `cargo run --release` di blok PowerShell, jalankan `cargo clean -p mashell` (permintaan Andra, 27 Des 2026).
+  Bila zip lebih dari satu, beri nama tiap zip dan tulis `apply-zip.ps1 -Zip "$env:USERPROFILE\Downloads\<nama>.zip"` sesuai urutan eksekusi.
+  Kenaikan versi dikerjakan agent sendiri sesuai aturan 5b (Cargo.toml, Cargo.lock lewat `cargo check`, CHANGELOG) di commit terpisah dalam PR.
 - Judul dan deskripsi PR (D32): ditulis di chat dalam satu blok teks (```text), mengikuti `.github/pull_request_template.md`
   (Ringkasan, Jenis perubahan, Cara menguji, Daftar periksa). Baris pertama blok = judul PR, sisanya = deskripsi. Tanpa `Set-Clipboard`.
   Judul PR = baris subjek commit (itu yang jadi subjek hasil squash). Bila PR bertambah isinya (mis. perbaikan setelah CI merah),
@@ -100,7 +103,7 @@ Isi serah hasil:
   ````
 
   Cabang di GitHub terhapus otomatis (pengaturan repo). `-D` dipakai karena squash membuat riwayat berbeda.
-- Satu commit per branch. Commit tambahan hanya untuk perbaikan setelah CI merah, dengan pesan satu baris.
+- Satu PR boleh berisi beberapa commit yang masing-masing satu maksud (mis. kode, docs, naik versi), karena squash merge menjadikannya satu. Perubahan docs tidak perlu PR terpisah bila ada perubahan kode di topik yang sama. Commit tambahan setelah CI merah memakai pesan satu baris.
 - Merge hanya lewat Squash and merge setelah job `CI OK` hijau.
 - Hanya sebut hasil `cargo fmt`, `clippy`, dan `test` yang benar-benar dijalankan. Kode `src/win/*` tidak bisa dibuild di sandbox
   Linux (target Windows tidak bisa dipasang karena jaringan dibatasi), jadi nyatakan terus terang bahwa bagian itu belum

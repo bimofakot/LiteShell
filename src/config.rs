@@ -72,6 +72,34 @@ pub fn load_pins() -> Vec<Pin> {
     }
 }
 
+/// Apakah cek pembaruan aktif (D35). Bawaan aktif; matikan dengan `check_updates = false` di bagian
+/// paling atas `config.toml` (sebelum tabel `[[pin]]` pertama).
+pub fn load_check_updates() -> bool {
+    let Some(path) = config_path() else {
+        return true;
+    };
+    std::fs::read_to_string(path)
+        .map(|t| parse_check_updates(&t))
+        .unwrap_or(true)
+}
+
+pub fn parse_check_updates(text: &str) -> bool {
+    for raw in text.lines() {
+        let line = raw.trim();
+        if line.starts_with('[') {
+            break; // kunci di bawah tabel bukan milik tingkat atas
+        }
+        let Some((key, value)) = line.split_once('=') else {
+            continue;
+        };
+        if key.trim() == "check_updates" {
+            let value = value.split('#').next().unwrap_or("").trim();
+            return value != "false";
+        }
+    }
+    true
+}
+
 /// Urai teks config. Mengembalikan pin yang valid dan daftar masalah (satu string per masalah).
 pub fn parse_pins(text: &str) -> (Vec<Pin>, Vec<String>) {
     let mut pins = Vec::new();
@@ -172,6 +200,18 @@ fn parse_string(v: &str) -> Option<String> {
 
 #[cfg(test)]
 mod tests {
+    #[test]
+    fn check_updates_bawaan_aktif_dan_bisa_dimatikan() {
+        use super::parse_check_updates as p;
+        assert!(p(""));
+        assert!(p("check_updates = true"));
+        assert!(!p(
+            "# komentar\ncheck_updates = false # matikan\n[[pin]]\ntarget = \"a\""
+        ));
+        // Di bawah tabel tidak dihitung.
+        assert!(p("[[pin]]\ncheck_updates = false"));
+    }
+
     use super::*;
 
     #[test]

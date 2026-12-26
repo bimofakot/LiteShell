@@ -42,6 +42,9 @@ pub mod shell {
     pub fn spawn_self_hidden(_arg: &str) -> Option<std::process::Child> {
         None
     }
+    pub fn run_hidden(_program: &str, _args: &[&str]) -> Option<(bool, String)> {
+        None
+    }
 }
 
 pub mod power {

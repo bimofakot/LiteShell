@@ -73,7 +73,7 @@ Permintaan Andra, 26 Des 2026, rancangannya disetujui (D26 sampai D29 di DECISIO
 - [ ] Hapus tombol × di bar setelah semuanya stabil. Keluar tetap lewat Ctrl+Alt+Q (D17), dan sebaiknya ada jalur keluar lain yang jelas.
 - [ ] Autostart saat PC menyala, bisa dinyalakan dan dimatikan (D27). Tetap opt-in.
 - [ ] Sembunyikan taskbar bawaan Windows sepenuhnya (bukan hanya auto-hide), selalu dipulihkan saat Mashell keluar, panic, atau lewat jalur darurat (D26).
-- [ ] Cek pembaruan: baca rilis terbaru di GitHub, beri tahu di bar bila ada versi lebih baru (D28).
+- [~] Pembaruan otomatis (D35, menggantikan D28): cek rilis, unduh, cocokkan SHA-256, tukar saat start berikutnya, pil di bar. Ditulis di 0.1.2, menunggu bukti saat versi berikutnya terbit.
 - [ ] Logo dan ikon aplikasi (`.ico` multi-ukuran) yang disematkan ke exe (D29).
 - [x] Mashell tidak muncul di taskbar maupun Alt+Tab (tool window), dan tidak membuat ikon di system tray. Sudah berlaku sejak Tahap 1. Pertahankan.
 - [ ] Build rilis, file `.exe` tunggal, panduan pasang dan hapus di README.
