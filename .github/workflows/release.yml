@@ -6,6 +6,8 @@ name: Release
 #      lulus dan punya artefak versi itu. Ketemu -> lanjut. Selain itu dilewati (cepat, murah) dan
 #      alasannya ditulis di ringkasan. Kode dari event/fork tidak pernah di-checkout atau dijalankan.
 #   3. publish: unduh artefak dari run CI tadi, cek SHA-256, buat tag dan GitHub Release.
+# Isi rilis: mashell.exe dan mashell.exe.sha256 (tanpa zip, D33). Kode sumber tersedia lewat arsip
+# otomatis GitHub pada tag yang sama (syarat GPL).
 # Versi stabil terbit sebagai rilis biasa (Latest). Versi dengan akhiran (0.2.0-rc.1) ditandai pra-rilis.
 on:
   workflow_run:
@@ -126,9 +128,9 @@ jobs:
 
       - name: Susun isi rilis
         env:
-          VERSION: ${{ needs.plan.outputs.version }}
+          TAG: ${{ needs.plan.outputs.tag }}
         run: |
-          sha="$(cut -d' ' -f1 "dist/mashell-$VERSION-windows-x64.zip.sha256")"
+          sha="$(cut -d' ' -f1 dist/mashell.exe.sha256)"
           {
             cat notes.md
             echo
@@ -136,13 +138,16 @@ jobs:
             echo
             echo "### Cara pakai"
             echo
-            echo "1. Unduh \`mashell-$VERSION-windows-x64.zip\` di bawah, lalu ekstrak."
-            echo "2. Jalankan \`mashell.exe\`. Tidak perlu hak admin dan tidak ada installer."
-            echo "3. Keluar lewat tombol × di bar atau Ctrl+Alt+Q."
+            echo "1. Unduh \`mashell.exe\` di bawah dan taruh di folder sendiri."
+            echo "2. Opsional: cocokkan SHA-256-nya dengan \`mashell.exe.sha256\` (lihat panduan di README)."
+            echo "3. Jalankan \`mashell.exe\`. Tidak perlu hak admin dan tidak ada installer."
+            echo "4. Keluar lewat tombol × di bar atau Ctrl+Alt+Q."
             echo
             echo "Disarankan mengatur taskbar Windows ke sembunyi otomatis agar tidak tumpang tindih dengan bar."
             echo
-            echo "SHA-256 zip: \`$sha\`"
+            echo "SHA-256 mashell.exe: \`$sha\`"
+            echo
+            echo "Lisensi [GPL-3.0-only](https://github.com/$GH_REPO/blob/$TAG/LICENSE). Panduan lengkap di [README](https://github.com/$GH_REPO/blob/$TAG/README.md). Kode sumber: arsip *Source code* otomatis di bagian Assets."
           } > release-body.md
           echo "SHA=$sha" >> "$GITHUB_ENV"
 
@@ -160,8 +165,8 @@ jobs:
             *) flags+=(--latest) ;;
           esac
           bash scripts/ci/step.sh terbit -- gh release create "$TAG" \
-            "dist/mashell-$VERSION-windows-x64.zip" \
-            "dist/mashell-$VERSION-windows-x64.zip.sha256" \
+            dist/mashell.exe \
+            dist/mashell.exe.sha256 \
             --target "$SHA_COMMIT" \
             --title "Mashell $TAG" \
             --notes-file release-body.md \
@@ -174,7 +179,7 @@ jobs:
           TAG: ${{ needs.plan.outputs.tag }}
           SHA_COMMIT: ${{ needs.plan.outputs.sha }}
         run: |
-          size="$(stat -c%s "dist/mashell-$VERSION-windows-x64.zip")"
+          size="$(stat -c%s dist/mashell.exe)"
           {
             echo "## Rilis terbit: Mashell $TAG"
             echo
@@ -183,8 +188,8 @@ jobs:
             echo "| Versi | \`$VERSION\` |"
             echo "| Tag | \`$TAG\` |"
             echo "| Commit | \`${SHA_COMMIT::7}\` |"
-            echo "| Ukuran zip | $((size / 1024)) KB |"
-            echo "| SHA-256 zip | \`$SHA\` |"
+            echo "| Ukuran mashell.exe | $((size / 1024)) KB |"
+            echo "| SHA-256 mashell.exe | \`$SHA\` |"
             echo "| Halaman rilis | https://github.com/${GH_REPO}/releases/tag/$TAG |"
             echo
             echo "### Isi rilis (dari CHANGELOG.md)"

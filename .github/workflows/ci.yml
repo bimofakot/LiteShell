@@ -5,7 +5,7 @@ name: CI
 #   meta     -> versi dan CHANGELOG konsisten, skrip CI valid (murah, selalu jalan)
 #   fmt      -> rustfmt (Linux, cepat)
 #   lint     -> clippy (Windows, karena kode Win32 hanya terkompilasi di Windows)
-#   build    -> build rilis + paket zip (Windows), diunggah sebagai artefak
+#   build    -> build rilis + siapkan mashell.exe dan SHA-256 (Windows), diunggah sebagai artefak
 #   ci-ok    -> satu pintu hasil; inilah yang diwajibkan di aturan cabang main
 # Rilis (release.yml) memakai artefak dari run CI ini, tidak build ulang.
 on:
@@ -171,7 +171,7 @@ jobs:
         shell: bash
         run: bash scripts/ci/step.sh build -- cargo build --release --locked
 
-      - name: Bungkus artefak
+      - name: Siapkan berkas rilis
         id: pack
         shell: bash
         env:
@@ -199,7 +199,7 @@ jobs:
           rows=(--row "Versi di Cargo.toml=\`${VERSION:-?}\`" --row "Rust=\`$(rustc --version)\`")
           if [ -n "$SIZE" ]; then rows+=(--row "Ukuran mashell.exe=$((SIZE / 1024)) KB"); fi
           python scripts/ci/report.py --title "Mashell CI - build rilis" --ok-text "lulus" "${rows[@]}" \
-            --note "Artefak (zip + SHA-256) tersedia 14 hari di bagian *Artifacts* halaman ini dan dipakai oleh workflow Release."
+            --note "Artefak (mashell.exe + SHA-256) tersedia 14 hari di bagian *Artifacts* halaman ini dan dipakai oleh workflow Release."
 
   ci-ok:
     name: CI OK

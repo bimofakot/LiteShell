@@ -1,17 +1,14 @@
 #!/usr/bin/env python3
-"""Bungkus hasil build rilis menjadi zip + berkas SHA-256.
+"""Siapkan berkas rilis: mashell.exe dan mashell.exe.sha256 (tanpa zip, D33).
 
 Pemakaian:
     python scripts/ci/package.py 0.1.0 target/release/mashell.exe [--out dist]
 """
 import argparse
 import hashlib
-import pathlib
-import zipfile
+import shutil
 
 from _safe import check_version, die, inside_cwd
-
-root = pathlib.Path(__file__).resolve().parents[2]
 
 
 def main() -> None:
@@ -21,26 +18,21 @@ def main() -> None:
     ap.add_argument("--out", default="dist")
     args = ap.parse_args()
 
-    version = check_version(args.version)
+    # Versi tidak lagi masuk nama berkas, tapi tetap divalidasi agar workflow salah isi ketahuan.
+    check_version(args.version)
     exe = inside_cwd(args.exe, must_exist=True)
     if not exe.is_file() or exe.name != "mashell.exe":
-        die("berkas yang dibungkus harus mashell.exe")
+        die("berkas yang disiapkan harus mashell.exe")
     out = inside_cwd(args.out)
     out.mkdir(parents=True, exist_ok=True)
 
-    name = f"mashell-{version}-windows-x64"
-    zip_path = out / f"{name}.zip"
-    extras = ["README.md", "LICENSE", "CHANGELOG.md"]
-    with zipfile.ZipFile(zip_path, "w", zipfile.ZIP_DEFLATED) as z:
-        z.write(exe, f"{name}/mashell.exe")
-        for f in extras:
-            p = root / f
-            if p.is_file():
-                z.write(p, f"{name}/{f}")
+    target = out / "mashell.exe"
+    if exe.resolve() != target.resolve():
+        shutil.copyfile(exe, target)
 
-    digest = hashlib.sha256(zip_path.read_bytes()).hexdigest()
-    (out / f"{name}.zip.sha256").write_text(f"{digest}  {zip_path.name}\n", encoding="utf-8")
-    print(zip_path)
+    digest = hashlib.sha256(target.read_bytes()).hexdigest()
+    (out / "mashell.exe.sha256").write_text(f"{digest}  mashell.exe\n", encoding="utf-8")
+    print(target)
     print(digest)
 
 
