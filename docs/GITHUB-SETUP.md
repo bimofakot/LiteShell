@@ -27,17 +27,16 @@ GitHub. Centang satu per satu.
 ## Perlindungan cabang `main` (Settings, Rules, Rulesets, New branch ruleset)
 
 - [x] Target: default branch.
-- [x] Require a pull request before merging (boleh 0 persetujuan karena pemelihara tunggal).
+- [x] Require a pull request before merging (0 persetujuan karena pemelihara tunggal). WAJIB: semua perubahan lewat PR (D30).
 - [x] Require status checks: pilih satu saja: **CI OK** (gerbang yang merangkum semua job, tetap melapor walau build dilewati).
 - [x] Require linear history.
 - [x] Block force pushes dan restrict deletions.
 
-Catatan: jika bekerja sendiri dan ingin langsung push ke `main`, jangan wajibkan pull request, cukup
-status check dan blokir force push. Workflow rilis berjalan saat push ke `main` yang menyentuh `Cargo.toml`.
+Workflow rilis berjalan saat push ke `main` yang menyentuh `Cargo.toml`, jadi setelah squash merge dari PR yang menaikkan versi.
 
 ## Pull request (Settings, General, Pull Requests)
 
-- [x] Hanya izinkan **Squash merge** (judul dari judul PR, isi dari deskripsi PR).
+- [x] Hanya izinkan **Squash merge**, dengan "Default commit message" = **Pull request title and description** (judul dan isi PR jadi pesan commit di `main`, jadi harus rapi).
 - [x] **Automatically delete head branches**: aktif.
 
 ## Label yang berguna (Issues, Labels)

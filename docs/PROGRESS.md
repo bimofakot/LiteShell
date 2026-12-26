@@ -8,7 +8,7 @@ Perbarui file ini di akhir SETIAP sesi. Jaga tetap pendek: log sesi dan daftar u
 - CI dan rilis otomatis berjalan di GitHub (CI lulus, v0.1.1 terbit sebagai rilis stabil).
 - **Tahap 3 (dock) sedang dikerjakan.** Potongan 1 selesai dan sudah di-commit Andra: `src/config.rs` (pin dari `config.toml`). Potongan 2 selesai ditulis, BELUM diuji di Windows: `src/win/windows_watch.rs` (`SetWinEventHook` + `EnumWindows`) dan `src/win/window_filter.rs` (penyaring jendela dan pencocokan pin, 7 tes unit lulus di Linux). Belum terhubung ke UI.
 - Tanda × di bar sudah oke menurut Andra. Ikon wifi diperbaiki (26 Des): digambar dengan Path agar terpusat (D25), belum dikonfirmasi visual di Windows.
-- Permintaan fitur baru dicatat di ROADMAP Tahap 5 dan DECISIONS Q9 sampai Q12: hapus tombol ×, autostart, sembunyikan taskbar Windows sepenuhnya, cek pembaruan, logo dan ikon. Rancangan menunggu persetujuan Andra.
+- Permintaan fitur baru dicatat di ROADMAP Tahap 5 dan disetujui sebagai DECISIONS D26 sampai D29: hapus tombol ×, autostart, sembunyikan taskbar Windows sepenuhnya, cek pembaruan, logo dan ikon. Rancangan disetujui (D26 sampai D29), dikerjakan di Tahap 5.
 - Repo: https://github.com/bimofakot/Mashell. OS uji: Windows 10 Enterprise LTSC 21H2 (build 19044.7943). Toolchain terpasang di PC Andra (rustc/cargo 1.100.1, MSVC Build Tools, Windows SDK 10.0.26100).
 - Aturan Andra: kalau ada error di tahap sebelumnya ia lapor dulu dan tidak menjalankan tahap berikutnya.
 - Keterbatasan sandbox agent: modul `src/win/*` tidak bisa dibuild di Linux (target Windows tidak bisa dipasang, `windows` crate kosong di Linux), jadi kode Win32 baru hanya dicocokkan manual dengan sumber crate `windows` 0.101 dan baru benar-benar teruji lewat build Andra dan CI.
@@ -40,3 +40,18 @@ Perbarui file ini di akhir SETIAP sesi. Jaga tetap pendek: log sesi dan daftar u
 | Mashell Tahap 1, bar atas berjalan (build rilis) | Private 3,40 MB, Working Set 15,20 MB, 226 handle | `measure.ps1`, 24 Des 2026 |
 | Mashell Tahap 0, jendela uji 360x120, renderer software | Private 3,8 MB, Working Set 16,0 MB, 221 handle | `measure.ps1`, 24 Des 2026 |
 | Mashell Tahap 0, renderer femtovg (dibuang) | Private 31,8 MB, Working Set 59,2 MB, 357 handle | idem |
+
+## Prompt sesi berikutnya
+
+Perbarui blok ini di akhir SETIAP sesi (dan tampilkan juga di balasan terakhir). Tempel utuh sebagai pesan pertama di chat baru.
+
+```text
+Lanjutkan proyek Mashell, Tahap 3 (dock), potongan 3: ui/dock.slint dan src/dock.rs (pil dock, ikon pin dari config.toml,
+titik penanda aplikasi aktif memakai windows_watch + window_filter, debounce dengan slint::Timer). Satu topik satu branch satu PR.
+
+Status git: PR fix/bar-alt-tab (Alt+Tab) dan docs/alur-pr-dan-prompt dikerjakan Andra, cek `git log origin/main` dulu agar tidak mengulang.
+Hasil uji yang ditunggu: Alt+Tab, ikon bar terpusat, log `--debug-windows` (hook terpasang: 4, daftar jendela benar). Bila ada yang gagal,
+perbaiki itu lebih dulu sebelum potongan 3.
+Keputusan terbuka: Q13 (default cek pembaruan), Q14 (gaya logo). Jangan ubah keputusan DECISIONS.md tanpa bertanya.
+File kunci: AGENTS.md, docs/PROGRESS.md, docs/ARCHITECTURE.md (bagian dock), src/win/windows_watch.rs, src/win/window_filter.rs, src/config.rs.
+```
