@@ -105,6 +105,8 @@ export component Bar inherits Window {
     in property <string> time-text: "";
     in property <string> ram-text: "";
     in property <string> user-name: "";
+    // Kosong = tidak ada pembaruan. Terisi = pembaruan sudah terunduh dan siap ditukar (D35).
+    in property <string> update-text: "";
 
     callback quit-clicked();
     callback apps-clicked();
@@ -112,6 +114,7 @@ export component Bar inherits Window {
     callback volume-clicked();
     callback notify-clicked();
     callback settings-clicked();
+    callback update-clicked();
 
     // Kiri
     HorizontalLayout {
@@ -161,6 +164,12 @@ export component Bar inherits Window {
         spacing: 4px;
         alignment: end;
 
+        if root.update-text != "": Pill {
+            fill: #3b2a6b;
+            clickable: true;
+            clicked => { root.update-clicked(); }
+            Label { text: root.update-text; }
+        }
         Pill {
             WifiButton { clicked => { root.wifi-clicked(); } }
             IconButton { glyph: "\u{E767}"; clicked => { root.volume-clicked(); } }
