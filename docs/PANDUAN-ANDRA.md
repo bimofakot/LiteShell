@@ -6,7 +6,7 @@ sinkron memori, dan pindah akun. Teks acuan untuk Project ada di sini, jadi akun
 ## 1. Alur harian (satu topik = satu branch = satu PR)
 
 1. Minta agent mengerjakan tugas. Hasilnya: zip `mashell-<topik>.zip`, blok PowerShell 1 (branch, terapkan zip, cek, commit, push),
-   blok PowerShell 2 (judul dan deskripsi PR), blok PowerShell 3 (bersih-bersih setelah merge), dan uji manual yang harus dilihat.
+   judul dan deskripsi PR (satu blok teks, tinggal salin), blok PowerShell 3 (bersih-bersih setelah merge), dan uji manual yang harus dilihat.
 2. Tempel blok 1 ke PowerShell di folder repo. Contoh bentuknya:
 
    ```powershell
@@ -27,15 +27,8 @@ sinkron memori, dan pindah akun. Teks acuan untuk Project ada di sini, jadi akun
    Jalankan sampai uji manual, lihat hasilnya. Bila ada yang gagal, jangan commit dan jangan push, lapor ke agent (templat di bagian 5).
    Lanjutkan ke `git add` dan seterusnya hanya bila semua hijau. Bila PowerShell menolak skrip (execution policy), bentuk `-ExecutionPolicy Bypass` di atas sudah menanganinya untuk satu proses saja. Satu kali saja, sebelum `scripts/apply-zip.ps1` ada di repo:
    salin skrip itu dari zip pertama ke folder `scripts/` secara manual.
-3. Buka halaman PR (alamatnya dicetak oleh `git push`, atau tab Pull requests di GitHub). Isi dengan blok 2:
-
-   ```powershell
-   "fix(bar): ringkasan satu baris" | Set-Clipboard    # tempel ke kolom judul
-   @"
-   deskripsi PR
-   "@ | Set-Clipboard                                   # jalankan terpisah, tempel ke kolom deskripsi
-   ```
-
+3. Buka halaman PR (alamatnya dicetak oleh `git push`, atau tab Pull requests di GitHub). Salin blok teks dari agent: baris pertama jadi judul,
+   sisanya jadi deskripsi.
 4. Tunggu job `CI OK` hijau di PR. Merah: salin blok **Salin ke agent** dari ringkasan run ke chat.
 5. Tekan **Squash and merge**. Pastikan judul dan deskripsi yang tampil sudah benar (itu yang jadi commit di `main`).
    Bila isi PR bertambah dari rencana awal, ubah judul dan deskripsinya dulu.
@@ -124,7 +117,25 @@ RAM (scripts/measure.ps1, kolom Private_MB): [angka]
 
 Error dari GitHub Actions: salin blok **Salin ke agent** dari ringkasan run yang merah.
 
-## 6. Jebakan umum
+## 6. Perubahan hanya dokumen
+
+Bila agent bilang perubahannya hanya `.md` atau `docs/`, tidak perlu branch dan PR. Agent memberi blok PowerShell yang berakhir di
+`git push origin main` (D31). Perubahan kode tetap lewat PR.
+
+## 7. Membaca log
+
+Log ada di `%LOCALAPPDATA%\Mashell\mashell.log`. Contoh:
+
+```powershell
+Get-Content "$env:LOCALAPPDATA\Mashell\mashell.log" -Tail 40       # 40 baris terakhir
+Remove-Item "$env:LOCALAPPDATA\Mashell\mashell.log"                # kosongkan sebelum uji
+cargo run --release -- --debug-windows                              # uji pemantau jendela, otomatis berhenti 30 detik
+```
+
+Mode `--debug-windows`: buka dan tutup aplikasi selama 30 detik, lalu baca log. Cari `hook terpasang: 4 (diharapkan 4)`, daftar `awal`,
+dan baris `perubahan #N`. Tempel isinya ke chat.
+
+## 8. Jebakan umum
 
 - Perubahan tidak terasa setelah menerapkan zip: `cargo clean -p mashell`, lalu `cargo run --release`.
 - Jangan jalankan tahap berikutnya sebelum tahap sebelumnya lulus.

@@ -60,7 +60,11 @@ Akhir sesi (atau saat curiga hampir kena limit):
 
 Agent bekerja di sandbox dan TIDAK push ke GitHub. Andra yang menerapkan, menguji di Windows, push, dan merge.
 
-Satu topik = satu branch = satu PR, di-squash merge ke `main`. Nama branch `tipe/topik-singkat` (mis. `feat/dock-ui`).
+Satu topik = satu branch = satu PR, di-squash merge ke `main`.
+
+Pengecualian (D31): perubahan yang HANYA menyentuh `.md` atau isi `docs/` boleh langsung di-commit dan di-push ke `main` tanpa branch dan PR
+(admin repo ada di bypass list ruleset). Agent memberi zip dan blok PowerShell yang berakhir di `git push origin main`. Perubahan di kode,
+`.github/workflows/`, atau `scripts/` tetap lewat PR. Nama branch `tipe/topik-singkat` (mis. `feat/dock-ui`).
 
 Isi serah hasil:
 - Zip `mashell-<topik>.zip` (`SendUserFile`) berisi HANYA file yang berubah atau baru, path relatif terhadap akar repo, tanpa
@@ -83,17 +87,10 @@ Isi serah hasil:
   ````
 
   Tulis uji manual yang harus dilakukan Andra SEBELUM `git push`, sebagai langkah terpisah bila perlu menunggu hasil.
-- Blok PowerShell 2: judul dan deskripsi PR lewat clipboard, supaya tinggal tempel di halaman PR:
-
-  ````text
-  "judul PR" | Set-Clipboard
-  @"
-  deskripsi PR
-  "@ | Set-Clipboard
-  ````
-
-  Judul PR = baris subjek commit (itu yang jadi subjek hasil squash). Deskripsi PR = badan (apa, kenapa, cara uji, batasan).
-  Bila PR bertambah isinya (mis. perbaikan setelah CI merah), beri judul dan deskripsi yang sudah diperbarui, jangan biarkan basi.
+- Judul dan deskripsi PR (D32): ditulis di chat dalam satu blok teks (```text), mengikuti `.github/pull_request_template.md`
+  (Ringkasan, Jenis perubahan, Cara menguji, Daftar periksa). Baris pertama blok = judul PR, sisanya = deskripsi. Tanpa `Set-Clipboard`.
+  Judul PR = baris subjek commit (itu yang jadi subjek hasil squash). Bila PR bertambah isinya (mis. perbaikan setelah CI merah),
+  beri blok yang sudah diperbarui, jangan biarkan basi.
 - Blok PowerShell 3 (setelah CI hijau dan Andra menekan Squash and merge): bersihkan dan sinkron.
 
   ````text
@@ -128,6 +125,8 @@ BREAKING CHANGE: hanya bila format config atau perilaku lama berubah
 - Perubahan kecil: subjek saja atau subjek + 1-2 kalimat. Perubahan besar atau berisiko: badan panjang dibolehkan, tapi padat.
 - Tipe: `feat`, `fix`, `refactor`, `docs`, `chore`, `perf`, `test`, `ci`, `build`. Lingkup contoh: `bar`, `launcher`, `dock`, `win`, `config`, `build`, `docs`.
 - Satu commit satu maksud. Jangan tulis "update" atau "fix bug" tanpa konteks. Tulis tanpa mengandalkan konteks chat.
+- Pesan commit (D32): subjek singkat dan standar (maks 72 karakter), badan 2 sampai 4 baris berisi apa yang berubah dan KENAPA, cukup agar
+  pembaca riwayat (Andra, senior, tim) paham tanpa membuka diff. Detail panjang taruh di deskripsi PR, bukan di commit.
 - DILARANG ada trailer atribusi alat apa pun (`Co-Authored-By`, link sesi, baris "Generated with") di commit dan deskripsi PR.
   Jangan menyebut nama model atau produk AI; bila perlu merujuk, tulis "agent".
 

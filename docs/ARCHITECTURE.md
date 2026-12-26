@@ -23,7 +23,7 @@ mashell/
 │  ├─ appcache.rs           # format cache aplikasi (apps.cache, magic LSAC1)
 │  ├─ handle.rs             # ambil HWND dari jendela Slint
 │  ├─ log.rs                # log sederhana ke file
-│  ├─ config.rs             # (rencana) baca config.toml
+│  ├─ config.rs             # baca config.toml (daftar pin)
 │  └─ win/                  # semua unsafe dan Win32 di sini
 │     ├─ appbar.rs          # SHAppBarMessage, ABM_NEW/QUERYPOS/SETPOS/REMOVE
 │     ├─ sysinfo.rs         # GetSystemTimes (CPU), GlobalMemoryStatusEx (RAM)
@@ -33,7 +33,8 @@ mashell/
 │     ├─ hotkey.rs          # RegisterHotKey di thread sendiri
 │     ├─ shell.rs           # buka panel Windows dan aplikasi
 │     ├─ stub.rs            # pengganti non-Windows agar bisa cargo check di Linux
-│     ├─ windows_watch.rs   # (rencana, Tahap 3) SetWinEventHook, filter jendela
+│     ├─ windows_watch.rs   # SetWinEventHook, EnumWindows
+│     ├─ window_filter.rs   # logika murni: jendela aplikasi, pencocokan pin (dites di Linux)
 │     └─ media.rs           # (rencana, Tahap 4) sesi media
 ├─ ui/
 │  ├─ app.slint             # titik masuk, mengekspor Bar dan Launcher
@@ -47,10 +48,10 @@ mashell/
 
 ## Aliran data
 
-- `win/sysinfo` dibaca timer 1 detik di UI thread (murah) → `app.rs` → properti Slint bar.
-- `win/shortcuts` + `win/icons` berjalan di thread latar saat launcher pertama dibuka atau saat startup → hasil dikirim ke UI lewat `slint::invoke_from_event_loop` → `launcher.rs`.
+- `win/sysinfo` dibaca timer 1 detik di UI thread (murah) → `main.rs` → properti Slint bar.
+- `win/shortcuts` berjalan di thread latar saat launcher pertama dibuka atau saat startup → hasil dikirim ke UI lewat `slint::invoke_from_event_loop` → `launcher.rs`.
 - `win/windows_watch` memasang `SetWinEventHook` (foreground, create/destroy/name-change). Hook jenis out-of-context butuh message loop pada thread pemasangnya, jadi dipasang di UI thread yang sudah memompa pesan (verifikasi). Callback hanya menandai "perlu refresh", pembaruan model dilakukan di luar callback.
-- Klik di UI → `app.rs` → fungsi `win/*` (buka aplikasi, aktifkan jendela, kontrol media).
+- Klik di UI → controller (`launcher.rs`, nanti `dock.rs`) → fungsi `win/*` (buka aplikasi, aktifkan jendela, kontrol media).
 
 ## Hal teknis kunci
 
@@ -60,11 +61,11 @@ mashell/
 
 **Transparan dan sudut membulat.** Jendela Slint dengan latar transparan, bentuk dibuat dari `Rectangle` ber-`border-radius`. Efek blur akrilik memakai API tak terdokumentasi, jadi di luar v1.
 
-**Dock mengambang.** Dock tidak mendaftar sebagai appbar (tidak menyisihkan ruang), hanya jendela topmost tanpa bingkai di tepi bawah. Taskbar Windows diatur auto-hide oleh pengguna.
+**Dock mengambang.** Dock tidak mendaftar sebagai appbar (tidak menyisihkan ruang), hanya jendela topmost tanpa bingkai di tepi bawah. Taskbar Windows diatur auto-hide oleh pengguna (diganti disembunyikan penuh oleh D26 di Tahap 5, lihat Q15).
 
 **Penanda aplikasi aktif.** Jendela dianggap "aplikasi" bila: terlihat, tidak punya owner, bukan `WS_EX_TOOLWINDOW`, tidak cloaked (`DWMWA_CLOAKED`), punya judul. Dipetakan ke exe lewat `GetWindowThreadProcessId` dan `QueryFullProcessImageName`, lalu dicocokkan ke item pin.
 
-**Ikon.** `IShellItemImageFactory::GetImage` memberi bitmap sampai 256 px. Konversi ke RGBA, ubah ukuran sesuai kebutuhan, cache PNG di disk agar start berikutnya cepat dan memori bisa dibebaskan saat launcher tersembunyi.
+**Ikon.** `IShellItemImageFactory::GetImage` memberi bitmap sampai 256 px. Konversi ke RGBA, ubah ukuran sesuai kebutuhan, cache biner di disk (`apps.cache`, format `LSAC1`; ikon pin dock di `pins.cache`, D34) agar start berikutnya cepat dan memori bisa dibebaskan saat launcher tersembunyi.
 
 **Ikon bar.** Font Segoe MDL2 Assets (bawaan Windows 10), tanpa file gambar.
 

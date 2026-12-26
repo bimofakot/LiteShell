@@ -41,6 +41,10 @@ Lihat `docs/ROADMAP.md`.
 - Bar: ikon wifi digambar dengan `Path` sehingga tepat di tengah (glyph Segoe MDL2 Assets tidak simetris). Ikon lain tetap glyph (D25).
 
 ### Berubah
+- Alur serah hasil (D31, D32): perubahan hanya dokumen langsung ke `main`; judul dan deskripsi PR berupa blok teks di chat sesuai template
+  PR (tanpa `Set-Clipboard`); pesan commit singkat dengan badan 2 sampai 4 baris. Rilis `.exe` tanpa zip (D33) dan keputusan dock (D34) dicatat,
+  penerapan rilis menyusul lewat PR workflow.
+- Dokumen diselaraskan: ROADMAP Tahap 3, ARCHITECTURE (struktur dan format cache), DECISIONS (D9, D18, Q4, Q8, Q15, Q16), PANDUAN-ANDRA (cara membaca log).
 - Alur kerja git: satu topik satu branch satu PR, squash merge setelah `CI OK` hijau (D30). Agent memberi blok PowerShell (here-string
   untuk pesan commit dan PR) dan "Prompt sesi berikutnya" yang spesifik di akhir tiap sesi, tersimpan di PROGRESS.md.
 - Aturan "satu jalur kerja" agar pekerjaan tidak dobel (clone sandbox sebagai tempat kerja, sinkronisasi Project hanya cadangan).

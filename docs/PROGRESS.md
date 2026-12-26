@@ -4,31 +4,24 @@ Perbarui file ini di akhir SETIAP sesi. Jaga tetap pendek: log sesi dan daftar u
 
 ## Status sekarang
 
-- Versi **0.1.1** (24 Des 2026). Bar atas (Tahap 1) dan launcher (Tahap 2) LULUS UJI di PC Andra. Private launcher 11,3 MB setelah 10 kali buka-tutup.
-- CI dan rilis otomatis berjalan di GitHub (CI lulus, v0.1.1 terbit sebagai rilis stabil).
-- **Tahap 3 (dock) sedang dikerjakan.** Potongan 1 selesai dan sudah di-commit Andra: `src/config.rs` (pin dari `config.toml`). Potongan 2 selesai ditulis, BELUM diuji di Windows: `src/win/windows_watch.rs` (`SetWinEventHook` + `EnumWindows`) dan `src/win/window_filter.rs` (penyaring jendela dan pencocokan pin, 7 tes unit lulus di Linux). Belum terhubung ke UI.
-- Tanda × di bar sudah oke menurut Andra. Ikon wifi diperbaiki (26 Des): digambar dengan Path agar terpusat (D25), belum dikonfirmasi visual di Windows.
-- Permintaan fitur baru dicatat di ROADMAP Tahap 5 dan disetujui sebagai DECISIONS D26 sampai D29: hapus tombol ×, autostart, sembunyikan taskbar Windows sepenuhnya, cek pembaruan, logo dan ikon. Rancangan disetujui (D26 sampai D29), dikerjakan di Tahap 5.
-- Repo: https://github.com/bimofakot/Mashell. OS uji: Windows 10 Enterprise LTSC 21H2 (build 19044.7943). Toolchain terpasang di PC Andra (rustc/cargo 1.100.1, MSVC Build Tools, Windows SDK 10.0.26100).
-- Aturan Andra: kalau ada error di tahap sebelumnya ia lapor dulu dan tidak menjalankan tahap berikutnya.
-- Keterbatasan sandbox agent: modul `src/win/*` tidak bisa dibuild di Linux (target Windows tidak bisa dipasang, `windows` crate kosong di Linux), jadi kode Win32 baru hanya dicocokkan manual dengan sumber crate `windows` 0.101 dan baru benar-benar teruji lewat build Andra dan CI.
+- Versi **0.1.1**. Bar atas (Tahap 1) dan launcher (Tahap 2) lulus uji di PC Andra. CI dan rilis otomatis berjalan.
+- **Tahap 3 (dock)**: potongan 1 (`src/config.rs`) dan potongan 2 (`src/win/windows_watch.rs`, `window_filter.rs`) selesai. Potongan 2 LULUS UJI
+  `--debug-windows` (26 Des 2026): hook terpasang 4, daftar jendela benar, buka/tutup/fokus tercatat. Keduanya belum terhubung ke UI.
+- Temuan log: satu aksi memicu banyak event beruntun (perlu debounce), urutan daftar mengikuti z-order dan berubah tiap fokus pindah,
+  dan dua jendela Chrome memakai exe yang sama (perlu pengelompokan per exe). Dasar keputusan D34.
+- Ikon wifi di bar terkonfirmasi terpusat. Alt+Tab terkonfirmasi beres.
+- Keputusan baru 26 Des 2026: D31 (docs langsung ke `main`), D32 (judul/deskripsi PR blok teks, commit ringkas), D33 (rilis `.exe` tanpa zip,
+  BELUM diterapkan, butuh PR workflow), D34 (desain dock). Terbuka: Q13, Q14, Q15 (taskbar vs tray), Q16 (pembaruan otomatis).
+- Repo: https://github.com/bimofakot/Mashell. OS uji: Windows 10 Enterprise LTSC 21H2 (build 19044.7943).
+- Keterbatasan sandbox agent: `src/win/*` tidak bisa dibuild di Linux, jadi kode Win32 baru teruji lewat build Andra dan CI.
 
 ## Langkah berikutnya
 
-1. Andra menguji potongan 2 (lihat di bawah) dan melaporkan hasil log.
-2. Potongan 3: `ui/dock.slint` dan `src/dock.rs` (pil dock, ikon pin, titik aktif). Pola yang bisa dipakai ulang: jendela Slint tanpa bingkai + `win::window::set_tool_window` + timer pemantau di `launcher.rs`. Debounce perubahan jendela dengan `slint::Timer` di `dock.rs`.
-3. Potongan 4: klik membuka/mengaktifkan aplikasi (`windows_watch::activate`), Recycle Bin (`SHQueryRecycleBin`).
-
-## Perlu dikonfirmasi / diuji Andra
-
-0. Alt+Tab: bar dan launcher (saat terbuka) tidak boleh muncul di daftar Alt+Tab. Perbaikan: `set_tool_window` membuang `WS_EX_APPWINDOW`. Bila masih muncul, kirim baris "gaya jendela" dari `mashell.log`.
-1. Bar: ikon wifi kini di tengah, ikon lain (volume, notifikasi, pengaturan) juga terpusat. Lihat langsung dan laporkan bila masih ada yang bergeser.
-2. Potongan 2: `cargo run --release -- --debug-windows`. Program memantau 30 detik lalu keluar (tidak ada jendela). Selama itu buka Notepad, tutup, pindah fokus antar jendela, lalu baca `%LOCALAPPDATA%\Mashell\mashell.log`. Yang harus terlihat:
-   - `hook terpasang: 4 (diharapkan 4)`.
-   - Daftar "awal" berisi jendela aplikasi yang terbuka (judul dan path exe), tanpa "Program Manager", taskbar, bar/launcher Mashell sendiri.
-   - Setiap buka/tutup/ganti fokus menambah entri "perubahan #N".
-   - Path exe terisi. Kosong hanya untuk program berhak admin, itu wajar.
-   Tempel baris log yang relevan ke chat.
+1. PR rilis `.exe` tanpa zip (D33): `scripts/ci/package.py`, `verify.py`, `ci.yml`, `release.yml`, teks pasang di README, CHANGELOG.
+2. Potongan 3 dock: `ui/dock.slint`, `src/dock.rs`, ikon pin lewat proses anak ke `pins.cache` (D34), pengelompokan per exe, debounce `slint::Timer`.
+3. Potongan 4: klik buka/aktifkan (`windows_watch::activate`), Recycle Bin.
+4. Potongan ketahanan: `TaskbarCreated`, `ABN_POSCHANGED`, `ABN_FULLSCREENAPP`, naikkan lagi topmost, cek DPI (lihat ROADMAP Tahap 3).
+5. Tunggu jawaban Andra soal Q16 (pembaruan otomatis) sebelum menyentuh D28.
 
 ## Pengukuran yang sudah ada
 
@@ -46,14 +39,15 @@ Perbarui file ini di akhir SETIAP sesi. Jaga tetap pendek: log sesi dan daftar u
 Perbarui blok ini di akhir SETIAP sesi (dan tampilkan juga di balasan terakhir). Tempel utuh sebagai pesan pertama di chat baru.
 
 ```text
-Lanjutkan proyek Mashell, Tahap 3 (dock), potongan 3: ui/dock.slint dan src/dock.rs (pil dock, ikon pin dari config.toml,
-titik penanda aplikasi aktif memakai windows_watch + window_filter, debounce dengan slint::Timer). Satu topik satu branch satu PR.
+Lanjutkan proyek Mashell. Dua tugas berurutan, satu topik satu branch satu PR:
+(1) PR rilis .exe tanpa zip (D33): ubah scripts/ci/package.py, verify.py, ci.yml, release.yml (rilis berisi mashell.exe + .sha256),
+    perbarui teks pasang di README dan CHANGELOG.
+(2) Tahap 3 dock, potongan 3: ui/dock.slint dan src/dock.rs (pil dock, ikon pin dari config.toml lewat proses anak ke pins.cache,
+    pengelompokan per exe dengan penghitung, urutan ikon tetap, titik aplikasi aktif dari windows_watch + window_filter, debounce slint::Timer). Lihat D34.
 
-Cara kerja: baca dari project knowledge (GitHub sync, sudah disinkronkan Andra). Jangan git clone kecuali benar-benar dibutuhkan
-(build/uji/zip), dan minta izin Andra dulu sebelum clone. Sumber kebenaran ada di repo, bukan memori.
-Status git: PR Alt+Tab (#4) dan docs alur PR (#5) sudah merge dan CI hijau, Alt+Tab terkonfirmasi beres. Cek `git log` di main agar tidak mengulang.
-Belum terkonfirmasi: ikon bar terpusat (wifi), log `--debug-windows` (hook terpasang: 4, daftar jendela benar). Tanyakan hasilnya
-ke Andra; bila gagal, perbaiki dulu sebelum potongan 3.
-Keputusan terbuka: Q13 (default cek pembaruan), Q14 (gaya logo). Jangan ubah keputusan DECISIONS.md tanpa bertanya.
-File kunci: AGENTS.md, docs/PROGRESS.md, docs/ARCHITECTURE.md (bagian dock), src/win/windows_watch.rs, src/win/window_filter.rs, src/config.rs.
+Cara kerja: baca dari project knowledge (GitHub sync). Jangan git clone kecuali benar-benar dibutuhkan, minta izin Andra dulu.
+Perubahan hanya dokumen langsung ke main (D31). Judul dan deskripsi PR berupa blok teks mengikuti template PR, commit singkat (D32).
+Status: potongan 1 dan 2 selesai, potongan 2 lulus uji --debug-windows. Cek `git log` di main agar tidak mengulang.
+Keputusan terbuka: Q13, Q14, Q15, Q16 (usul pembaruan otomatis, mengubah D28). Jangan ubah DECISIONS.md tanpa bertanya.
+File kunci: AGENTS.md, docs/PROGRESS.md, docs/DECISIONS.md (D31 sampai D34), src/win/windows_watch.rs, src/win/window_filter.rs, src/config.rs.
 ```

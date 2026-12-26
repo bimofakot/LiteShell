@@ -50,10 +50,12 @@ LULUS UJI 24 Des 2026 (v0.1.x): Private 11,1 MB idle, 11,2 MB terbuka, 11,3 MB s
 
 Isi: pil gelap di bawah tengah layar, ikon aplikasi yang di-pin, titik penanda aplikasi aktif, Recycle Bin di ujung kanan.
 
-- [ ] Daftar pin dari `config.toml`.
-- [ ] Pantau jendela terbuka lewat `SetWinEventHook` (bukan polling), saring jendela yang pantas tampil (bukan tool window, tidak cloaked).
+- [~] Daftar pin dari `config.toml` (`src/config.rs`, 6 tes lulus, belum terhubung ke UI).
+- [x] (lulus uji `--debug-windows` 26 Des 2026: hook terpasang 4, daftar benar, belum terhubung ke UI) Pantau jendela terbuka lewat `SetWinEventHook` (bukan polling), saring jendela yang pantas tampil (bukan tool window, tidak cloaked).
 - [ ] Klik: buka aplikasi kalau belum jalan, pulihkan/aktifkan kalau sudah jalan.
 - [ ] Recycle Bin: ikon kosong/isi (`SHQueryRecycleBin`), klik membuka folder.
+- [ ] Pengelompokan per exe dengan penghitung, urutan ikon tetap, ikon pin dari `pins.cache` (D34).
+- [ ] Ketahanan (potongan terpisah): daftarkan ulang appbar saat `TaskbarCreated` (Explorer restart) dan `ABN_POSCHANGED`, sembunyi saat `ABN_FULLSCREENAPP`, naikkan lagi jendela topmost bila tenggelam (aplikasi WinUI 3), cek DPI.
 - [ ] Sembunyi otomatis saat ada jendela maksimal (opsional, boleh ditunda).
 
 Selesai bila: dock tampil di atas taskbar Windows yang di-auto-hide, penanda aktif akurat saat aplikasi dibuka/ditutup. Target total proses: di bawah 80 MB.

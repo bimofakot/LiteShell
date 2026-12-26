@@ -40,7 +40,7 @@ agar bagian lain bisa dicek dengan `cargo check`.
 ## Pesan commit
 
 Pakai [Conventional Commits](https://www.conventionalcommits.org/en/v1.0.0/) berbahasa Indonesia,
-dan **jangan terlalu ringkas**: jelaskan apa yang berubah, kenapa perlu, dan cara mengujinya.
+dengan subjek singkat (maks 72 karakter) dan badan 2 sampai 4 baris: apa yang berubah dan kenapa. Rincian panjang dan cara uji masuk ke deskripsi PR.
 
 ```
 tipe(lingkup): ringkasan satu baris yang jelas

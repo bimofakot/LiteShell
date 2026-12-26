@@ -31,6 +31,7 @@ GitHub. Centang satu per satu.
 - [x] Require status checks: pilih satu saja: **CI OK** (gerbang yang merangkum semua job, tetap melapor walau build dilewati).
 - [x] Require linear history.
 - [x] Block force pushes dan restrict deletions.
+- [x] Bypass list: admin repositori. Dipakai untuk push langsung perubahan dokumen saja (D31). Perubahan kode tetap lewat PR.
 
 Workflow rilis berjalan saat push ke `main` yang menyentuh `Cargo.toml`, jadi setelah squash merge dari PR yang menaikkan versi.
 
