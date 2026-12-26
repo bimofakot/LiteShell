@@ -29,7 +29,6 @@ pub struct Controller {
     query: RefCell<String>,
     model: Rc<VecModel<AppItem>>,
     hwnd: Cell<Option<isize>>,
-    styled: Cell<bool>,
     activate_timer: Timer,
     focus_timer: Timer,
 }
@@ -63,7 +62,6 @@ pub fn init(user: &str) -> Result<(), slint::PlatformError> {
         query: RefCell::new(String::new()),
         model,
         hwnd: Cell::new(None),
-        styled: Cell::new(false),
         activate_timer: Timer::default(),
         focus_timer: Timer::default(),
     });
@@ -247,10 +245,8 @@ impl Controller {
                 };
                 c.activate_timer.stop();
                 c.hwnd.set(Some(h));
-                if !c.styled.get() {
-                    win::window::set_tool_window(h, false);
-                    c.styled.set(true);
-                }
+                // winit menulis ulang gaya jendela setiap kali ditampilkan, jadi terapkan lagi tiap kali.
+                win::window::set_tool_window(h, false);
                 let w = c.ui.window();
                 let scale = w.scale_factor();
                 let (sw, sh) = win::window::screen_size();

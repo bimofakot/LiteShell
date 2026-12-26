@@ -21,6 +21,7 @@ Perbarui file ini di akhir SETIAP sesi. Jaga tetap pendek: log sesi dan daftar u
 
 ## Perlu dikonfirmasi / diuji Andra
 
+0. Alt+Tab: bar dan launcher (saat terbuka) tidak boleh muncul di daftar Alt+Tab. Perbaikan: `set_tool_window` membuang `WS_EX_APPWINDOW`. Bila masih muncul, kirim baris "gaya jendela" dari `mashell.log`.
 1. Bar: ikon wifi kini di tengah, ikon lain (volume, notifikasi, pengaturan) juga terpusat. Lihat langsung dan laporkan bila masih ada yang bergeser.
 2. Potongan 2: `cargo run --release -- --debug-windows`. Program memantau 30 detik lalu keluar (tidak ada jendela). Selama itu buka Notepad, tutup, pindah fokus antar jendela, lalu baca `%LOCALAPPDATA%\Mashell\mashell.log`. Yang harus terlihat:
    - `hook terpasang: 4 (diharapkan 4)`.

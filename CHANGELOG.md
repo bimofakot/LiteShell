@@ -36,6 +36,8 @@ Lihat `docs/ROADMAP.md`.
 - `docs/LOG.md`: arsip log sesi dan daftar uji tahap lama.
 
 ### Diperbaiki
+- Bar dan launcher masih muncul di Alt+Tab: winit memberi `WS_EX_APPWINDOW` yang mengalahkan `WS_EX_TOOLWINDOW`. Gaya itu kini
+  dibuang, dan untuk launcher diterapkan ulang setiap kali ditampilkan (winit menulis ulang gaya saat tampil).
 - Bar: ikon wifi digambar dengan `Path` sehingga tepat di tengah (glyph Segoe MDL2 Assets tidak simetris). Ikon lain tetap glyph (D25).
 
 ### Berubah
