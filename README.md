@@ -47,14 +47,24 @@ Rincian dan alasan ada di [`docs/ROADMAP.md`](docs/ROADMAP.md). Riwayat perubaha
 
 ## Pasang
 
-1. Unduh `mashell-<versi>-windows-x64.zip` dari rilis terbaru di halaman [Releases](https://github.com/bimofakot/Mashell/releases/latest).
-2. Cocokkan SHA-256 dengan berkas `.sha256` di halaman yang sama (opsional).
-3. Ekstrak, lalu jalankan `mashell.exe`.
+Rilis berisi dua berkas: `mashell.exe` dan `mashell.exe.sha256`. Tidak ada installer.
+
+1. Unduh `mashell.exe` (dan `mashell.exe.sha256` bila mau memeriksa) dari rilis terbaru di halaman [Releases](https://github.com/bimofakot/Mashell/releases/latest).
+2. Opsional, cocokkan SHA-256 di PowerShell. Hasilnya harus `True`:
+
+   ```powershell
+   $hash = (Get-FileHash .\mashell.exe -Algorithm SHA256).Hash
+   $hash -eq ((Get-Content .\mashell.exe.sha256).Split(' ')[0]).ToUpper()
+   ```
+
+3. Taruh `mashell.exe` di folder sendiri (misalnya `C:\Apps\Mashell`), lalu jalankan.
 4. Disarankan: atur taskbar Windows ke **sembunyi otomatis** (Pengaturan, Personalisasi, Taskbar) agar tidak tumpang tindih.
 
-Belum ada installer dan belum ada autostart. Agar jalan otomatis, taruh pintasan `mashell.exe` di folder `shell:startup`.
+Rilis lama (0.1.1 dan sebelumnya) berbentuk zip: ekstrak dulu, `mashell.exe` ada di dalamnya.
 
-**Mencopot:** tutup Mashell, hapus folder aplikasi, lalu hapus `%LOCALAPPDATA%\Mashell`.
+Belum ada autostart. Agar jalan otomatis, taruh pintasan `mashell.exe` di folder `shell:startup`.
+
+**Mencopot:** tutup Mashell, hapus `mashell.exe` (dan pintasannya bila ada), lalu hapus `%LOCALAPPDATA%\Mashell`.
 
 ## Pemakaian
 

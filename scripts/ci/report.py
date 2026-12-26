@@ -23,7 +23,7 @@ WHY = {
     "fmt": "Format kode tidak sesuai rustfmt. Perbaikan biasanya: jalankan `cargo fmt --all`.",
     "clippy": "Clippy menemukan peringatan, dan di proyek ini peringatan dianggap error (`-D warnings`).",
     "build": "Build rilis (`cargo build --release --locked`) gagal.",
-    "bungkus": "Membungkus exe menjadi zip gagal.",
+    "bungkus": "Menyiapkan mashell.exe dan berkas SHA-256 untuk rilis gagal.",
     "catatan": "Catatan rilis tidak bisa diambil dari CHANGELOG.md untuk versi ini.",
     "terbit": "Membuat tag dan GitHub Release gagal.",
 }

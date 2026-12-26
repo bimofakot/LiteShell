@@ -41,9 +41,13 @@ Lihat `docs/ROADMAP.md`.
 - Bar: ikon wifi digambar dengan `Path` sehingga tepat di tengah (glyph Segoe MDL2 Assets tidak simetris). Ikon lain tetap glyph (D25).
 
 ### Berubah
+- Rilis berisi `mashell.exe` dan `mashell.exe.sha256` saja, tanpa zip (D33). `scripts/ci/package.py` menyalin exe dan menulis SHA-256-nya,
+  `scripts/ci/verify.py` memeriksa tiap `.exe` terhadap `.sha256` pasangannya, dan `ci.yml` serta `release.yml` menyesuaikan.
+  Catatan rilis menautkan LICENSE dan README, kode sumber tetap lewat arsip otomatis GitHub. Teks pasang di README diperbarui
+  (termasuk cara mencocokkan SHA-256 di PowerShell). Rilis yang sudah terbit (0.1.1 dan sebelumnya) tetap zip. Format baru
+  baru terpakai pada rilis berikutnya, yaitu saat versi di `Cargo.toml` naik.
 - Alur serah hasil (D31, D32): perubahan hanya dokumen langsung ke `main`; judul dan deskripsi PR berupa blok teks di chat sesuai template
-  PR (tanpa `Set-Clipboard`); pesan commit singkat dengan badan 2 sampai 4 baris. Rilis `.exe` tanpa zip (D33) dan keputusan dock (D34) dicatat,
-  penerapan rilis menyusul lewat PR workflow.
+  PR (tanpa `Set-Clipboard`); pesan commit singkat dengan badan 2 sampai 4 baris. Keputusan dock (D34) dicatat.
 - Dokumen diselaraskan: ROADMAP Tahap 3, ARCHITECTURE (struktur dan format cache), DECISIONS (D9, D18, Q4, Q8, Q15, Q16), PANDUAN-ANDRA (cara membaca log).
 - Alur kerja git: satu topik satu branch satu PR, squash merge setelah `CI OK` hijau (D30). Agent memberi blok PowerShell (here-string
   untuk pesan commit dan PR) dan "Prompt sesi berikutnya" yang spesifik di akhir tiap sesi, tersimpan di PROGRESS.md.
