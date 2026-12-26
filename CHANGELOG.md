@@ -24,6 +24,12 @@ Rencana: dock (Tahap 3), widget musik dan polesan (Tahap 4), autostart dan rilis
 Lihat `docs/ROADMAP.md`.
 
 ### Ditambah
+- Tahap 3 (dock), potongan 3: `ui/dock.slint` dan `src/dock.rs`, pil dock di bawah tengah layar (tanpa taskbar, Alt+Tab, dan rebutan fokus).
+  Ikon pin dari `config.toml` dibuat proses anak `--build-cache` ke `%LOCALAPPDATA%\Mashell\pins.cache` (proses utama hanya membaca,
+  pin tanpa ikon tampil dengan huruf awal). Jendela dikelompokkan per exe dengan penghitung (tampil bila 2 jendela atau lebih),
+  urutan ikon tetap (pin sesuai config, lalu aplikasi lain menurut kemunculan pertama), titik di bawah ikon menandai aplikasi
+  berjalan dan ungu bila sedang di latar depan. Peristiwa jendela digabung dengan debounce 120 ms (`slint::Timer`). Logika susunan
+  ada di `src/dock_model.rs` (murni, dites di Linux). Belum ada klik (potongan 4), Recycle Bin, dan musik. Tanpa dependensi baru.
 - Tahap 3 (dock), potongan 2: `src/win/windows_watch.rs` (daftar jendela aplikasi lewat `EnumWindows`, pemberitahuan
   perubahan lewat `SetWinEventHook`, `activate`) dan `src/win/window_filter.rs` (penyaring jendela aplikasi dan pencocokan
   pin, dites di Linux). Mode uji `mashell --debug-windows` mencatat daftar jendela dan perubahannya selama 30 detik ke log.
@@ -41,6 +47,8 @@ Lihat `docs/ROADMAP.md`.
 - Bar: ikon wifi digambar dengan `Path` sehingga tepat di tengah (glyph Segoe MDL2 Assets tidak simetris). Ikon lain tetap glyph (D25).
 
 ### Berubah
+- Penyegaran cache lewat proses anak kini diatur di `main.rs`: satu proses anak untuk `apps.cache` dan `pins.cache`, dijalankan
+  bila cache aplikasi tua (6 jam) atau daftar pin di config berbeda dari `pins.cache`. Launcher dan dock membaca ulang setelah selesai.
 - Rilis berisi `mashell.exe` dan `mashell.exe.sha256` saja, tanpa zip (D33). `scripts/ci/package.py` menyalin exe dan menulis SHA-256-nya,
   `scripts/ci/verify.py` memeriksa tiap `.exe` terhadap `.sha256` pasangannya, dan `ci.yml` serta `release.yml` menyesuaikan.
   Catatan rilis menautkan LICENSE dan README, kode sumber tetap lewat arsip otomatis GitHub. Teks pasang di README diperbarui

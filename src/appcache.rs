@@ -20,11 +20,21 @@ pub struct AppRaw {
     pub rgba: Vec<u8>,
 }
 
-pub fn cache_path() -> Option<PathBuf> {
+fn cache_file(name: &str) -> Option<PathBuf> {
     let base = std::env::var_os("LOCALAPPDATA")?;
     let dir = PathBuf::from(base).join("Mashell");
     fs::create_dir_all(&dir).ok()?;
-    Some(dir.join("apps.cache"))
+    Some(dir.join(name))
+}
+
+pub fn cache_path() -> Option<PathBuf> {
+    cache_file("apps.cache")
+}
+
+/// Cache ikon pin dock (D34). Formatnya sama dengan `apps.cache`: `name` = nama pin,
+/// `path` = target pin, satu entri per pin sesuai urutan config (ikon kosong bila gagal diambil).
+pub fn pins_cache_path() -> Option<PathBuf> {
+    cache_file("pins.cache")
 }
 
 /// Cache belum ada atau lebih tua dari `max_age`.
@@ -44,7 +54,15 @@ fn put_str(out: &mut Vec<u8>, s: &str) {
 }
 
 pub fn write(apps: &[AppRaw]) -> io::Result<()> {
-    let path = cache_path().ok_or_else(|| io::Error::other("LOCALAPPDATA tidak ada"))?;
+    write_to(cache_path(), apps)
+}
+
+pub fn write_pins(pins: &[AppRaw]) -> io::Result<()> {
+    write_to(pins_cache_path(), pins)
+}
+
+fn write_to(path: Option<PathBuf>, apps: &[AppRaw]) -> io::Result<()> {
+    let path = path.ok_or_else(|| io::Error::other("LOCALAPPDATA tidak ada"))?;
     let mut out = Vec::new();
     out.extend_from_slice(MAGIC);
     out.extend_from_slice(&(apps.len() as u32).to_le_bytes());
@@ -114,7 +132,16 @@ fn parse(data: &[u8]) -> Option<Vec<AppRaw>> {
 
 /// Baca cache. Daftar kosong bila belum ada atau rusak.
 pub fn read() -> Vec<AppRaw> {
-    let Some(path) = cache_path() else {
+    read_from(cache_path())
+}
+
+/// Baca `pins.cache`. Daftar kosong bila belum ada atau rusak.
+pub fn read_pins() -> Vec<AppRaw> {
+    read_from(pins_cache_path())
+}
+
+fn read_from(path: Option<PathBuf>) -> Vec<AppRaw> {
+    let Some(path) = path else {
         return Vec::new();
     };
     fs::read(path)

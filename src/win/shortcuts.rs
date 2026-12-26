@@ -2,6 +2,8 @@
 //! Dijalankan di thread latar (butuh COM sendiri).
 
 use crate::appcache::AppRaw;
+use crate::config::Pin;
+use crate::dock_model;
 use std::collections::HashSet;
 use std::ffi::c_void;
 use std::fs;
@@ -104,6 +106,39 @@ pub fn scan_apps() -> Vec<AppRaw> {
         unsafe { CoUninitialize() };
     }
     apps
+}
+
+/// Ikon untuk tiap pin dock, satu entri per pin sesuai urutan (ikon kosong bila target tidak ketemu
+/// atau ikonnya gagal diambil, dock lalu memakai huruf awal). Dijalankan di proses anak.
+pub fn pin_icons(pins: &[Pin]) -> Vec<AppRaw> {
+    // SAFETY: inisialisasi COM untuk thread ini, dipasangkan dengan CoUninitialize di bawah.
+    let com_ok = unsafe { CoInitializeEx(None, COINIT_MULTITHREADED) }.is_ok();
+    let dirs = dock_model::search_dirs();
+    let out = pins
+        .iter()
+        .map(|p| {
+            let icon = dock_model::resolve_target(&p.target, &dirs).and_then(|path| {
+                let path = path.to_string_lossy().into_owned();
+                icon_via_factory(&path, ICON_SIZE).or_else(|| icon_via_system_list(&path))
+            });
+            if icon.is_none() {
+                crate::log::warn(&format!("ikon pin kosong: {} ({})", p.name, p.target));
+            }
+            let (width, height, rgba) = icon.unwrap_or((0, 0, Vec::new()));
+            AppRaw {
+                name: p.name.clone(),
+                path: p.target.clone(),
+                width,
+                height,
+                rgba,
+            }
+        })
+        .collect();
+    if com_ok {
+        // SAFETY: pasangan dari CoInitializeEx yang berhasil.
+        unsafe { CoUninitialize() };
+    }
+    out
 }
 
 /// Baca piksel bitmap GDI sebagai BGRA top-down. Tidak membebaskan `hbm`.
