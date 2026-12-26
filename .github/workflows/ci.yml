@@ -237,6 +237,6 @@ jobs:
             case "$r" in success|skipped) ;; *) fail=1 ;; esac
           done
           if [ "$fail" -ne 0 ]; then
-            echo "Ada job yang gagal atau dibatalkan. Buka job yang merah, bagian ringkasannya memuat blok 'Salin ke Claude'." >> "$GITHUB_STEP_SUMMARY"
+            echo "Ada job yang gagal atau dibatalkan. Buka job yang merah, bagian ringkasannya memuat blok 'Salin ke agent'." >> "$GITHUB_STEP_SUMMARY"
             exit 1
           fi

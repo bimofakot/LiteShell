@@ -2,7 +2,7 @@
 """Tulis ringkasan job ke $GITHUB_STEP_SUMMARY.
 
 Bila ada langkah yang gagal (dicatat step.sh), ringkasan memuat blok
-"Salin ke Claude": konteks + potongan error dalam satu kotak kode.
+"Salin ke agent": konteks + potongan error dalam satu kotak kode.
 
 Pemakaian:
     python scripts/ci/report.py --title "Mashell CI" --ok-text "..." \
@@ -86,8 +86,8 @@ def main() -> None:
         out += ["", a.note]
 
     if not job_ok:
-        out += ["", "### Salin ke Claude", "",
-                "Salin seluruh kotak di bawah ini (ada tombol salin di pojok kanan atas) ke chat Claude.", ""]
+        out += ["", "### Salin ke agent", "",
+                "Salin seluruh kotak di bawah ini (ada tombol salin di pojok kanan atas) ke chat agent.", ""]
         ctx = [
             f"Proyek: {repo} (Rust + Slint, Windows 10). Workflow: {env('GITHUB_WORKFLOW', '?')}.",
             f"Commit: {sha}, cabang: {env('GITHUB_REF_NAME', '?')}, pemicu: {env('GITHUB_EVENT_NAME', '?')}.",

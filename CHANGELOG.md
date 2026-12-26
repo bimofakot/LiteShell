@@ -41,6 +41,11 @@ Lihat `docs/ROADMAP.md`.
 - Bar: ikon wifi digambar dengan `Path` sehingga tepat di tengah (glyph Segoe MDL2 Assets tidak simetris). Ikon lain tetap glyph (D25).
 
 ### Berubah
+- Alur kerja git: satu topik satu branch satu PR, squash merge setelah `CI OK` hijau (D30). Agent memberi blok PowerShell (here-string
+  untuk pesan commit dan PR) dan "Prompt sesi berikutnya" yang spesifik di akhir tiap sesi, tersimpan di PROGRESS.md.
+- Aturan "satu jalur kerja" agar pekerjaan tidak dobel (clone sandbox sebagai tempat kerja, sinkronisasi Project hanya cadangan).
+- Permintaan Q9 sampai Q12 disetujui menjadi D26 sampai D29 (taskbar, autostart, cek pembaruan, logo). Q13 dan Q14 terbuka.
+- Sebutan nama model di dokumen dan teks CI diganti "agent". Blok ringkasan CI kini bernama "Salin ke agent".
 - `AGENTS.md`: tambah cara menyerahkan hasil (zip file yang berubah + pesan commit, agent tidak push), definisi
   "selesai", batasan sandbox, dan gaya commit yang mengikuti Conventional Commits (tanpa trailer atribusi).
 - ROADMAP Tahap 5 dan DECISIONS Q9 sampai Q12: permintaan hapus tombol ×, autostart, sembunyikan taskbar Windows,
@@ -48,7 +53,7 @@ Lihat `docs/ROADMAP.md`.
 - `docs/PROGRESS.md` dipangkas jadi status, langkah berikutnya, dan tabel pengukuran. Sisanya pindah ke `docs/LOG.md`.
 
 ### Dihapus
-- `docs/HANDOFF.md`, isinya digabung ke `docs/PANDUAN-ANDRA.md`.
+- `docs/HANDOFF.md` (belum terhapus di repo sebelumnya, kini dihapus), isinya digabung ke `docs/PANDUAN-ANDRA.md`.
 
 ## [0.1.1] - 2026-12-24
 
@@ -102,7 +107,7 @@ Rilis pertama yang bisa dipakai: bar atas dan launcher berjalan. Diuji di Window
 - Infrastruktur proyek: GitHub Actions untuk CI (rustfmt, clippy, build rilis) dan rilis otomatis saat versi
   naik, Dependabot, template issue dan pull request, `CODEOWNERS`, `SECURITY.md`, `CONTRIBUTING.md`,
   `CODE_OF_CONDUCT.md`, lisensi GPL-3.0-only.
-- Ringkasan CI dan rilis memuat blok "Salin ke Claude" (konteks + potongan error) bila ada langkah gagal.
+- Ringkasan CI dan rilis memuat blok "Salin ke agent" (konteks + potongan error) bila ada langkah gagal.
 - Dokumen untuk melanjutkan pekerjaan antar sesi dan akun: `AGENTS.md`, `docs/HANDOFF.md`,
   `docs/PROGRESS.md`, `docs/ROADMAP.md`, `docs/ARCHITECTURE.md`, `docs/DECISIONS.md`, `docs/UI-SPEC.md`,
   `docs/GITHUB-SETUP.md`.

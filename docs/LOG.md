@@ -4,15 +4,21 @@ Arsip. Posisi terkini ada di `PROGRESS.md`. Entri terbaru di atas.
 
 ## Log sesi
 
+### 26 Des 2026 (siang) — Alt+Tab, alur PR, prompt sesi
+- Andra melaporkan Mashell masih muncul di Alt+Tab. Penyebab: winit memberi `WS_EX_APPWINDOW` ke jendela tanpa owner dan menulis ulang gaya jendela saat flag berubah. `set_tool_window` kini membuang `APPWINDOW`, launcher menerapkannya tiap tampil (branch `fix/bar-alt-tab`).
+- Q9 sampai Q12 disetujui jadi D26 sampai D29. Alur PR + squash merge dicatat sebagai D30. Q13 (default cek update) dan Q14 (gaya logo) terbuka.
+- `docs/HANDOFF.md` ternyata belum terhapus di repo, dihapus lewat `_hapus.txt`.
+- Semua dokumen: sebutan nama model diganti "agent". Prompt akhir sesi kini spesifik dan tersimpan di PROGRESS.md.
+
 ### 26 Des 2026 — Potongan 2 dock, perbaikan wifi, alur serah
 - Ikon wifi digambar dengan `Path` Slint. Render headless software di sandbox: pusat ink tepat di tengah sel (x dan y). Path ternyata aktif di renderer software (fitur `path` ikut `std`).
 - `windows_watch.rs` + `window_filter.rs` (potongan 2). Probe Linux untuk `windows` crate gagal (crate itu kosong di Linux dan `windows-strings` butuh `std::os::windows`), jadi pencocokan tipe dilakukan manual terhadap sumber crate 0.101.
 - Riset (sumber di DECISIONS Q9, Q12): panduan konstruksi ikon Microsoft (ukuran 16/24/32/48/256), embed ikon lewat `winresource`/`embed-resource` (butuh `rc.exe`), dan peringatan Raymond Chen soal menyembunyikan taskbar.
-- Aturan baru dari Andra: commit tanpa `Co-Authored-By`/`Claude-Session` dan tanpa menyebut nama model (tulis "agent"). Zip diterapkan lewat `scripts/apply-zip.ps1`.
+- Aturan baru dari Andra: commit tanpa trailer atribusi dan tanpa menyebut nama model (tulis "agent"). Zip diterapkan lewat `scripts/apply-zip.ps1`.
 
 ### 25 Des 2026 — Tahap 3 dimulai
 - Potongan 1: `src/config.rs` membaca pin dock dari `%APPDATA%\Mashell\config.toml`, 6 tes unit lulus di Linux, clippy bersih. Parser sendiri, tanpa dependensi baru.
-- Sandbox Claude tidak bisa memasang target Windows (jaringan dibatasi), jadi modul `win/*` hanya teruji lewat build Andra dan CI.
+- Sandbox agent tidak bisa memasang target Windows (jaringan dibatasi), jadi modul `win/*` hanya teruji lewat build Andra dan CI.
 - Dokumen dirapikan: PROGRESS.md dipangkas, arsip pindah ke LOG.md, HANDOFF.md digabung ke `docs/PANDUAN-ANDRA.md`, AGENTS.md mendapat bagian cara serah hasil dan gaya commit baru.
 
 ### 24 Des 2026 — Hasil uji Tahap 2 putaran 1 dan perbaikannya
