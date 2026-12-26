@@ -41,8 +41,8 @@ fn current() -> Option<Rc<Controller>> {
     CTRL.with(|c| c.borrow().clone())
 }
 
-/// Buat launcher (belum ditampilkan) dan mulai memindai aplikasi di thread latar.
-/// Harus dipanggil di UI thread.
+/// Buat launcher (belum ditampilkan) dan isi daftarnya dari cache. Penyegaran cache lewat proses anak
+/// diatur di `main.rs` (satu proses anak untuk launcher dan dock). Harus dipanggil di UI thread.
 pub fn init(user: &str) -> Result<(), slint::PlatformError> {
     let ui = Launcher::new()?;
     ui.set_user_name(user.into());
@@ -72,24 +72,15 @@ pub fn init(user: &str) -> Result<(), slint::PlatformError> {
     if let Some(c) = current() {
         c.set_apps(appcache::read());
     }
-    // Segarkan cache lewat proses anak bila sudah tua. Proses anak yang menanggung
-    // beban RAM pemindaian ikon dan langsung keluar setelahnya.
-    if appcache::is_stale(Duration::from_secs(6 * 3600)) {
-        std::thread::spawn(|| {
-            let Some(mut child) = win::shell::spawn_self_hidden("--build-cache") else {
-                log::warn("proses pemindai ikon gagal dijalankan");
-                return;
-            };
-            let _ = child.wait();
-            let _ = slint::invoke_from_event_loop(|| {
-                if let Some(c) = current() {
-                    c.set_apps(appcache::read());
-                    log::info("daftar aplikasi disegarkan dari cache");
-                }
-            });
-        });
-    }
     Ok(())
+}
+
+/// Baca ulang cache aplikasi setelah proses anak selesai. Dipanggil dari UI thread.
+pub fn reload() {
+    if let Some(c) = current() {
+        c.set_apps(appcache::read());
+        log::info("daftar aplikasi disegarkan dari cache");
+    }
 }
 
 /// Buka/tutup launcher. Dipanggil dari UI thread.

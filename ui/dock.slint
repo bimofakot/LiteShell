@@ -1,0 +1,97 @@
+// Dock Mashell (Tahap 3). Gaya mengikuti docs/UI-SPEC.md.
+// Semua warna ditulis eksplisit supaya tidak ikut tema terang/gelap Windows.
+// Ukuran sel dan pil harus sama dengan konstanta di src/dock.rs.
+
+export struct DockItem {
+    name: string,
+    icon: image,
+    // false: ikon tidak ada di pins.cache atau aplikasi tidak di-pin, tampilkan huruf awal.
+    has-icon: bool,
+    letter: string,
+    // Jumlah jendela. Penghitung tampil bila lebih dari 1.
+    count: int,
+    running: bool,
+    active: bool,
+}
+
+component DockCell inherits Rectangle {
+    in property <DockItem> item;
+    width: 44px;
+    height: 56px;
+
+    if root.item.has-icon: Image {
+        source: root.item.icon;
+        x: 6px;
+        y: 7px;
+        width: 32px;
+        height: 32px;
+    }
+    if !root.item.has-icon: Rectangle {
+        x: 6px;
+        y: 7px;
+        width: 32px;
+        height: 32px;
+        border-radius: 8px;
+        background: #2a2a2a;
+        Text {
+            text: root.item.letter;
+            color: #ffffff;
+            font-size: 16px;
+            font-weight: 700;
+            horizontal-alignment: center;
+            vertical-alignment: center;
+        }
+    }
+
+    // Penghitung jendela di pojok kanan atas ikon.
+    if root.item.count > 1: Rectangle {
+        x: 26px;
+        y: 3px;
+        width: 15px;
+        height: 15px;
+        border-radius: 7.5px;
+        background: #8b5cf6;
+        Text {
+            text: root.item.count;
+            color: #ffffff;
+            font-size: 9px;
+            font-weight: 700;
+            horizontal-alignment: center;
+            vertical-alignment: center;
+        }
+    }
+
+    // Titik di bawah ikon: ada = berjalan, ungu = jendelanya sedang di latar depan.
+    if root.item.running: Rectangle {
+        x: 19.5px;
+        y: 46px;
+        width: 5px;
+        height: 5px;
+        border-radius: 2.5px;
+        background: root.item.active ? #8b5cf6 : #8a8a8a;
+    }
+}
+
+export component Dock inherits Window {
+    no-frame: true;
+    always-on-top: true;
+    background: transparent;
+    preferred-width: 200px;
+    preferred-height: 56px;
+    in property <[DockItem]> items;
+
+    Rectangle {
+        background: #1a1a1ad9;
+        border-radius: 22px;
+
+        HorizontalLayout {
+            padding-left: 8px;
+            padding-right: 8px;
+            spacing: 4px;
+            alignment: center;
+            for item in root.items: DockCell {
+                item: item;
+            }
+        }
+    }
+}

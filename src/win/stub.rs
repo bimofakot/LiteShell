@@ -55,6 +55,9 @@ pub mod shortcuts {
     pub fn scan_apps() -> Vec<crate::appcache::AppRaw> {
         Vec::new()
     }
+    pub fn pin_icons(_pins: &[crate::config::Pin]) -> Vec<crate::appcache::AppRaw> {
+        Vec::new()
+    }
 }
 
 pub mod sysinfo {

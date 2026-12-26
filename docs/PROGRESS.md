@@ -7,8 +7,11 @@ Perbarui file ini di akhir SETIAP sesi. Jaga tetap pendek: log sesi dan daftar u
 - Versi **0.1.1**. Bar atas (Tahap 1) dan launcher (Tahap 2) lulus uji di PC Andra. CI dan rilis otomatis berjalan.
 - **Rilis `.exe` tanpa zip (D33)** sudah di-merge ke `main` (#7) dan CI hijau. `GITHUB-SETUP.md` sudah selaras. Format baru baru terpakai penuh
   saat versi naik dan rilis terbit.
-- **Tahap 3 (dock)**: potongan 1 (`src/config.rs`) dan potongan 2 (`src/win/windows_watch.rs`, `window_filter.rs`) selesai. Potongan 2 LULUS UJI
-  `--debug-windows` (26 Des 2026): hook terpasang 4, daftar jendela benar, buka/tutup/fokus tercatat. Keduanya belum terhubung ke UI.
+- **Tahap 3 (dock)**: potongan 1 (`src/config.rs`) dan 2 (`src/win/windows_watch.rs`, `window_filter.rs`) selesai dan lulus uji.
+  Potongan 3 (branch `feat/dock-ui`) sudah ditulis: `ui/dock.slint`, `src/dock.rs`, `src/dock_model.rs`, `pins.cache` lewat proses anak.
+  `fmt`, `clippy -D warnings`, dan 20 tes lulus di Linux. Kode Win32 baru (`shortcuts::pin_icons`) dan tampilan dock BELUM teruji
+  di Windows: menunggu build dan uji Andra. Keterbatasan yang disengaja: aplikasi non-pin tampil dengan huruf awal (ikon exe di
+  proses utama dilarang D20), dock belum bisa diklik (potongan 4).
 - Temuan log: satu aksi memicu banyak event beruntun (perlu debounce), urutan daftar mengikuti z-order dan berubah tiap fokus pindah,
   dan dua jendela Chrome memakai exe yang sama (perlu pengelompokan per exe). Dasar keputusan D34.
 - Ikon wifi di bar terkonfirmasi terpusat. Alt+Tab terkonfirmasi beres.
@@ -19,7 +22,8 @@ Perbarui file ini di akhir SETIAP sesi. Jaga tetap pendek: log sesi dan daftar u
 
 ## Langkah berikutnya
 
-1. Potongan 3 dock: `ui/dock.slint`, `src/dock.rs`, ikon pin lewat proses anak ke `pins.cache` (D34), pengelompokan per exe, debounce `slint::Timer`.
+1. Uji potongan 3 di Windows (PR `feat/dock-ui`), perbaiki temuan, lalu merge. Hal yang dicek: dock tampil bawah tengah dan tidak ada di taskbar/Alt+Tab,
+   ikon pin muncul setelah `pins.cache` dibuat, titik dan penghitung mengikuti buka/tutup aplikasi, urutan ikon tetap, `measure.ps1` RAM.
 2. Potongan 4: klik buka/aktifkan (`windows_watch::activate`), Recycle Bin.
 3. Potongan ketahanan: `TaskbarCreated`, `ABN_POSCHANGED`, `ABN_FULLSCREENAPP`, naikkan lagi topmost, cek DPI (lihat ROADMAP Tahap 3).
 4. Tunggu jawaban Andra soal Q16 (pembaruan otomatis) sebelum menyentuh D28.
@@ -41,15 +45,15 @@ Perbarui file ini di akhir SETIAP sesi. Jaga tetap pendek: log sesi dan daftar u
 Perbarui blok ini di akhir SETIAP sesi (dan tampilkan juga di balasan terakhir). Tempel utuh sebagai pesan pertama di chat baru.
 
 ```text
-Lanjutkan proyek Mashell. Tugas: Tahap 3 dock, potongan 3, satu branch satu PR (feat/dock-ui):
-ui/dock.slint dan src/dock.rs (pil dock, ikon pin dari config.toml lewat proses anak ke pins.cache, pengelompokan per exe dengan
-penghitung, urutan ikon tetap, titik aplikasi aktif dari windows_watch + window_filter, debounce slint::Timer). Lihat D34.
-Sebelum mulai: tanya Andra apakah PR rilis .exe tanpa zip (D33, branch ci/rilis-exe) sudah di-merge dan CI hijau. Bila sudah,
-sync Project lalu selaraskan docs/GITHUB-SETUP.md (bagian alur rilis masih menyebut zip), langsung ke main (D31).
+Lanjutkan proyek Mashell. Tugas: Tahap 3 dock, potongan 4, satu branch satu PR (feat/dock-click):
+klik ikon dock: buka aplikasi bila belum jalan, aktifkan jendelanya bila sudah jalan, klik berulang berganti antar jendela satu exe
+(windows_watch::activate, D34), lalu Recycle Bin (SHQueryRecycleBin, klik membuka folder). Slot di src/dock_model.rs perlu membawa daftar hwnd.
+Sebelum mulai: tanya Andra apakah PR potongan 3 (feat/dock-ui) sudah di-merge dan CI hijau, dan apa hasil ujinya di Windows
+(dock tampil, ikon pin, titik/penghitung, RAM dari measure.ps1). Bila ada temuan, perbaiki dulu di branch terpisah.
 
 Cara kerja: baca dari project knowledge (GitHub sync). Jangan git clone kecuali benar-benar dibutuhkan, minta izin Andra dulu.
-Judul dan deskripsi PR berupa blok teks mengikuti template PR, commit singkat (D32).
-Status: potongan 1 dan 2 selesai, potongan 2 lulus uji --debug-windows. Cek `git log` di main agar tidak mengulang.
+Judul dan deskripsi PR berupa blok teks mengikuti template PR, commit singkat (D32). Tanpa trailer atribusi di commit dan PR.
+Status: potongan 1 sampai 3 selesai ditulis, 1 dan 2 lulus uji. Cek `git log` di main agar tidak mengulang.
 Keputusan terbuka: Q13, Q14, Q15, Q16 (usul pembaruan otomatis, mengubah D28). Jangan ubah DECISIONS.md tanpa bertanya.
-File kunci: AGENTS.md, docs/PROGRESS.md, docs/DECISIONS.md (D31 sampai D34), src/win/windows_watch.rs, src/win/window_filter.rs, src/config.rs.
+File kunci: AGENTS.md, docs/PROGRESS.md, docs/DECISIONS.md (D31 sampai D34), src/dock.rs, src/dock_model.rs, ui/dock.slint, src/win/windows_watch.rs.
 ```

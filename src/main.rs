@@ -4,6 +4,8 @@
 
 mod appcache;
 mod config;
+mod dock;
+mod dock_model;
 mod handle;
 mod launcher;
 mod log;
@@ -43,13 +45,38 @@ fn open_or_log(target: &str) {
     }
 }
 
-/// Mode proses anak: pindai Start Menu, tulis cache ikon, lalu keluar.
+/// Mode proses anak: pindai Start Menu dan ikon pin dock, tulis kedua cache, lalu keluar.
 fn build_cache() {
     let apps = win::shortcuts::scan_apps();
     match appcache::write(&apps) {
         Ok(()) => log::info(&format!("cache aplikasi ditulis: {} aplikasi", apps.len())),
         Err(e) => log::warn(&format!("gagal menulis cache aplikasi: {e}")),
     }
+    let pins = win::shortcuts::pin_icons(&config::load_pins());
+    match appcache::write_pins(&pins) {
+        Ok(()) => log::info(&format!("cache pin dock ditulis: {} pin", pins.len())),
+        Err(e) => log::warn(&format!("gagal menulis cache pin dock: {e}")),
+    }
+}
+
+/// Segarkan cache lewat proses anak bila cache aplikasi sudah tua (6 jam) atau daftar pin di config
+/// berbeda dari `pins.cache`. Proses anak yang menanggung beban RAM pemindaian ikon dan langsung
+/// keluar. Hasilnya dibaca ulang oleh launcher dan dock.
+fn refresh_caches_if_needed(pins: &[config::Pin]) {
+    if !appcache::is_stale(Duration::from_secs(6 * 3600)) && !dock::cache_outdated(pins) {
+        return;
+    }
+    std::thread::spawn(|| {
+        let Some(mut child) = win::shell::spawn_self_hidden("--build-cache") else {
+            log::warn("proses pemindai ikon gagal dijalankan");
+            return;
+        };
+        let _ = child.wait();
+        let _ = slint::invoke_from_event_loop(|| {
+            launcher::reload();
+            dock::reload_icons();
+        });
+    });
 }
 
 fn main() -> Result<(), slint::PlatformError> {
@@ -83,6 +110,9 @@ fn main() -> Result<(), slint::PlatformError> {
 
     let user = win::sysinfo::user_name();
     launcher::init(&user)?;
+    let pins = config::load_pins();
+    dock::init(pins.clone())?;
+    refresh_caches_if_needed(&pins);
     win::hotkey::spawn(|action| match action {
         win::hotkey::Action::Quit => quit(),
         win::hotkey::Action::ToggleLauncher => launcher::toggle_from_any_thread(),
@@ -146,6 +176,7 @@ fn main() -> Result<(), slint::PlatformError> {
     }
 
     let result = slint::run_event_loop();
+    dock::shutdown();
     win::appbar::unregister();
     log::info("Mashell selesai");
     result
