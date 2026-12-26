@@ -1,60 +1,33 @@
 # PROGRESS.md — Posisi terakhir
 
-Perbarui file ini di akhir SETIAP sesi. Entri terbaru di atas.
+Perbarui file ini di akhir SETIAP sesi. Jaga tetap pendek: log sesi dan daftar uji lama ada di `docs/LOG.md`.
 
 ## Status sekarang
 
-- Versi **0.1.1** (24 Des 2026). Bar atas (Tahap 1) dan launcher (Tahap 2) LULUS UJI di PC Andra. Private 11,3 MB setelah 10 kali buka-tutup launcher.
-- CI dan rilis otomatis sudah berjalan di GitHub. CI lulus setelah dua error clippy diperbaiki. Rilis v0.1.0 terbit sebagai pra-rilis, v0.1.1 terbit otomatis sebagai rilis stabil setelah CI lulus.
-- Temuan SonarCloud pada skrip CI sudah ditangani di 0.1.1 (validasi argumen, SHA penuh untuk Action).
-- Sisa kecil: tanda × sudah digeser ke tengah, menunggu konfirmasi visual Andra.
-- Berikutnya: Tahap 3 (dock). Pola yang bisa dipakai ulang: jendela Slint tanpa bingkai + `win::window::set_tool_window` + timer pemantau di `launcher.rs`.
+- Versi **0.1.1** (24 Des 2026). Bar atas (Tahap 1) dan launcher (Tahap 2) LULUS UJI di PC Andra. Private launcher 11,3 MB setelah 10 kali buka-tutup.
+- CI dan rilis otomatis berjalan di GitHub (CI lulus, v0.1.1 terbit sebagai rilis stabil).
+- **Tahap 3 (dock) sedang dikerjakan.** Potongan 1 selesai dan sudah di-commit Andra: `src/config.rs` (pin dari `config.toml`). Potongan 2 selesai ditulis, BELUM diuji di Windows: `src/win/windows_watch.rs` (`SetWinEventHook` + `EnumWindows`) dan `src/win/window_filter.rs` (penyaring jendela dan pencocokan pin, 7 tes unit lulus di Linux). Belum terhubung ke UI.
+- Tanda × di bar sudah oke menurut Andra. Ikon wifi diperbaiki (26 Des): digambar dengan Path agar terpusat (D25), belum dikonfirmasi visual di Windows.
+- Permintaan fitur baru dicatat di ROADMAP Tahap 5 dan DECISIONS Q9 sampai Q12: hapus tombol ×, autostart, sembunyikan taskbar Windows sepenuhnya, cek pembaruan, logo dan ikon. Rancangan menunggu persetujuan Andra.
+- Repo: https://github.com/bimofakot/Mashell. OS uji: Windows 10 Enterprise LTSC 21H2 (build 19044.7943). Toolchain terpasang di PC Andra (rustc/cargo 1.100.1, MSVC Build Tools, Windows SDK 10.0.26100).
 - Aturan Andra: kalau ada error di tahap sebelumnya ia lapor dulu dan tidak menjalankan tahap berikutnya.
-- Repo: https://github.com/bimofakot/Mashell. OS uji: Windows 10 Enterprise LTSC 21H2 (build 19044.7943). Toolchain terpasang (rustc/cargo 1.100.1, MSVC Build Tools, Windows SDK 10.0.26100).
-- Pindah sesi atau akun Claude: lihat `docs/HANDOFF.md`.
-- Catatan teknis: modul `src/win/*` tidak bisa dibuild di Linux. Claude memeriksanya lewat probe terpisah, sehingga perilaku nyata di Windows hanya diketahui dari uji Andra dan hasil CI.
+- Keterbatasan sandbox agent: modul `src/win/*` tidak bisa dibuild di Linux (target Windows tidak bisa dipasang, `windows` crate kosong di Linux), jadi kode Win32 baru hanya dicocokkan manual dengan sumber crate `windows` 0.101 dan baru benar-benar teruji lewat build Andra dan CI.
 
-## Tahap 2, uji yang harus dilakukan Andra (setelah Tahap 1 lolos)
+## Langkah berikutnya
 
-1. `cargo run --release`. Log mencatat "N aplikasi ditemukan".
-2. Klik "Apps Menu" atau tekan Alt+Space: panel launcher muncul di tengah layar dan menerima keyboard.
-3. Ikon dan nama aplikasi tampil benar (catat yang ikonnya kosong/salah). Ketik huruf untuk mencari, Backspace menghapus.
-4. Panah/Enter memilih dan membuka aplikasi, Esc menutup, klik jendela lain menutup.
-5. Tombol power: Kunci dan Tidur langsung jalan, Restart/Matikan butuh klik dua kali. JANGAN langsung klik dua kali Restart/Matikan saat ada pekerjaan belum disimpan.
-6. Ukur RAM sebelum dan sesudah launcher dibuka-tutup 10 kali (target total di bawah 50 MB private).
+1. Andra menguji potongan 2 (lihat di bawah) dan melaporkan hasil log.
+2. Potongan 3: `ui/dock.slint` dan `src/dock.rs` (pil dock, ikon pin, titik aktif). Pola yang bisa dipakai ulang: jendela Slint tanpa bingkai + `win::window::set_tool_window` + timer pemantau di `launcher.rs`. Debounce perubahan jendela dengan `slint::Timer` di `dock.rs`.
+3. Potongan 4: klik membuka/mengaktifkan aplikasi (`windows_watch::activate`), Recycle Bin (`SHQueryRecycleBin`).
 
-Batasan v1: ikon belum di-cache ke disk, tombol "All Apps" hanya hiasan, tombol layar penuh belum ada, ukuran panel tetap 1036x574, hanya shortcut Start Menu.
+## Perlu dikonfirmasi / diuji Andra
 
-## Tahap 1, uji yang harus dilakukan Andra
-
-1. `cargo run --release` (log di `%LOCALAPPDATA%\Mashell\mashell.log`, tidak ada jendela konsol di build rilis).
-2. Bar tampil di atas layar, jam/CPU/RAM/nama user terisi dan berubah tiap detik.
-3. Buka jendela lalu maksimalkan: jendela tidak boleh menutupi bar.
-4. Klik ikon wifi, volume, notifikasi, pengaturan: catat mana yang berhasil membuka panel (URI `ms-availablenetworks:`, `ms-settings:sound`, `ms-actioncenter:`, `ms-settings:` belum terverifikasi di LTSC).
-5. Keluar lewat tombol × di kiri atau Ctrl+Alt+Q: ruang layar kembali penuh.
-6. Ukur RAM (`pwsh scripts/measure.ps1`), target di bawah 25 MB private.
-7. Pastikan bar tidak muncul di taskbar dan klik di bar tidak merebut fokus.
-
-Batasan yang diketahui: belum menangani pesan callback appbar (aplikasi fullscreen/perubahan resolusi), hanya monitor utama, taskbar Windows di bawah dibiarkan seperti biasa.
-
-## Tahap 0, kemajuan
-
-- [x] Proyek uji Slint 1.19.1 dibuat dan lolos `cargo check` + `clippy` di Linux. BELUM pernah dibuild di Windows.
-- [x] Build dan jalankan di PC Andra: berhasil.
-- [x] Ukur RAM renderer: software 3,8 MB private (WS 16,0), femtovg 31,8 MB private (WS 59,2).
-- [x] Putuskan renderer (Q3): software, femtovg dibuang dari Cargo.toml (D16).
-- [x] Konfirmasi visual: sudut jendela uji transparan dan anti-alias di Windows 10 (dikonfirmasi Andra).
-
-Cara ukur: dua renderer dikompilasi sekaligus. Di PowerShell (buka Developer PowerShell atau PowerShell biasa):
-
-```
-cargo build --release
-$env:SLINT_BACKEND = "winit-software"; Start-Process .\target\release\mashell.exe
-# tunggu 10 detik, lalu: pwsh scripts/measure.ps1   (catat Private_MB), klik jendela untuk menutup
-$env:SLINT_BACKEND = "winit-femtovg"; Start-Process .\target\release\mashell.exe
-# ulangi pengukuran
-Remove-Item Env:SLINT_BACKEND
-```
+1. Bar: ikon wifi kini di tengah, ikon lain (volume, notifikasi, pengaturan) juga terpusat. Lihat langsung dan laporkan bila masih ada yang bergeser.
+2. Potongan 2: `cargo run --release -- --debug-windows`. Program memantau 30 detik lalu keluar (tidak ada jendela). Selama itu buka Notepad, tutup, pindah fokus antar jendela, lalu baca `%LOCALAPPDATA%\Mashell\mashell.log`. Yang harus terlihat:
+   - `hook terpasang: 4 (diharapkan 4)`.
+   - Daftar "awal" berisi jendela aplikasi yang terbuka (judul dan path exe), tanpa "Program Manager", taskbar, bar/launcher Mashell sendiri.
+   - Setiap buka/tutup/ganti fokus menambah entri "perubahan #N".
+   - Path exe terisi. Kosong hanya untuk program berhak admin, itu wajar.
+   Tempel baris log yang relevan ke chat.
 
 ## Pengukuran yang sudah ada
 
@@ -66,36 +39,3 @@ Remove-Item Env:SLINT_BACKEND
 | Mashell Tahap 1, bar atas berjalan (build rilis) | Private 3,40 MB, Working Set 15,20 MB, 226 handle | `measure.ps1`, 24 Des 2026 |
 | Mashell Tahap 0, jendela uji 360x120, renderer software | Private 3,8 MB, Working Set 16,0 MB, 221 handle | `measure.ps1`, 24 Des 2026 |
 | Mashell Tahap 0, renderer femtovg (dibuang) | Private 31,8 MB, Working Set 59,2 MB, 357 handle | idem |
-
-Catatan: jendela uji kecil. Jendela bar/launcher yang lebih besar akan menambah buffer layar (sekitar lebar x tinggi x 4 byte per jendela), jadi angka akhir harus diukur ulang tiap tahap.
-
-## Log sesi
-
-### 24 Des 2026 — Hasil uji Tahap 2 putaran 1 dan perbaikannya
-Lulus: Alt+Space membuka, Esc dan Alt+Tab menutup, pencarian ketik langsung, panah dan Enter, konfirmasi dua klik di tombol power.
-Masalah dan perbaikan (menunggu uji ulang):
-- Tombol "Apps Menu" tidak membuka launcher. Penyebab: TouchArea ditaruh sebagai anak di dalam HorizontalLayout pil, jadi hanya menutupi sebagian kecil. Perbaikan: Pill punya `clickable`/`clicked` dengan TouchArea di luar layout.
-- Teks hitam di panel gelap (Windows light mode): warna dibuat eksplisit di semua teks, `Palette.color-scheme` dipaksa dark.
-- Kolom pencarian tak terlihat: dibuat kolom dengan latar, border, ikon kaca pembesar, placeholder "Ketik untuk mencari", border ungu saat berisi.
-- Ikon footer redup: tombol diberi latar #2a2a2a, ikon putih 16 px.
-- Ikon kosong (Access, Administrative Tools, Benchmark, Calculator, Component Services): ditambah jalur cadangan lewat daftar gambar sistem (`SHGetImageList` 48 px). Gambar yang sepenuhnya hitam/kosong kini dianggap gagal. Nama aplikasi yang tetap gagal dicatat di log: "ikon kosong untuk: ...".
-- RAM 40,1 MB: pemindaian ikon dipindah ke proses anak, lihat D20.
-Catatan metode: modul Win32 baru lolos type-check hanya lewat probe terpisah, `shortcuts.rs` sempat salah impor dan tertangkap di sana.
-
-### 24 Des 2026 — Hasil uji Tahap 1 (lulus)
-- Bar tampil, jam/CPU/RAM/user update tiap detik, jendela maksimal berhenti di bawah bar, tombol × dan Ctrl+Alt+Q keluar dengan bersih, tidak ada ikon di taskbar, klik di bar tidak merebut fokus.
-- Log: appbar terdaftar di (0, 32) pada dua run pertama karena bar Seelen UI masih menempati 32 px teratas, lalu (0, 0) setelah Seelen ditutup. Itu perilaku benar (ABM_QUERYPOS menggeser posisi).
-- Catatan perilaku: wifi (`ms-availablenetworks:`) dan notifikasi (`ms-actioncenter:`) terbuka, tapi klik kedua tidak menutup flyout. Volume (`ms-settings:sound`) membuka jendela Settings penuh, bukan slider mini. Pengaturan (`ms-settings:`) membuka Settings.
-- Ide lanjutan (belum diputuskan): slider volume sendiri lewat Core Audio, halaman pengaturan Mashell sendiri untuk ikon gear, toggle flyout.
-
-### 24 Des 2026 — Perencanaan
-- Alternatif yang ada diteliti: YASB, GlazeWM, komorebi, OpenTaskbar, Zebar. Keputusan: buat sendiri dengan Rust tanpa webview.
-- Keputusan D1-D12 dicatat di DECISIONS.md.
-- Dokumen panduan dibuat: AGENTS.md, ROADMAP.md, ARCHITECTURE.md, DECISIONS.md, UI-SPEC.md.
-- Belum dikerjakan: seluruh tahap kode.
-
-## Prompt untuk membuka sesi baru (akun baru)
-
-Tempel ini di chat baru, lalu lampirkan isi AGENTS.md dan PROGRESS.md (atau tautan repo kalau bisa diakses):
-
-> Kita melanjutkan proyek Mashell, pengganti Seelen UI ringan berbasis Rust untuk Windows 10 LTSC. Baca AGENTS.md dulu, lalu PROGRESS.md, ROADMAP.md, ARCHITECTURE.md, DECISIONS.md. Ringkas posisi kita dalam beberapa kalimat, lalu lanjutkan tugas berikutnya. Jangan ubah keputusan di DECISIONS.md tanpa bertanya.

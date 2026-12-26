@@ -23,6 +23,31 @@ Workflow *Release* membuat tag dan GitHub Release otomatis, dengan isi dari bagi
 Rencana: dock (Tahap 3), widget musik dan polesan (Tahap 4), autostart dan rilis (Tahap 5).
 Lihat `docs/ROADMAP.md`.
 
+### Ditambah
+- Tahap 3 (dock), potongan 2: `src/win/windows_watch.rs` (daftar jendela aplikasi lewat `EnumWindows`, pemberitahuan
+  perubahan lewat `SetWinEventHook`, `activate`) dan `src/win/window_filter.rs` (penyaring jendela aplikasi dan pencocokan
+  pin, dites di Linux). Mode uji `mashell --debug-windows` mencatat daftar jendela dan perubahannya selama 30 detik ke log.
+  Menambah fitur crate `windows`: `Win32_UI_Accessibility` dan `Win32_Graphics_Dwm` (tanpa dependensi baru).
+- `scripts/apply-zip.ps1`: menerapkan zip hasil kerja agent ke repo (ekstrak ke folder sementara, salin, proses `_hapus.txt`, hapus zip).
+- Tahap 3 (dock), potongan 1: `src/config.rs` membaca daftar pin dari `%APPDATA%\Mashell\config.toml`
+  (tabel `[[pin]]` dengan `name` dan `target`). Tanpa file atau tanpa pin valid, dipakai pin bawaan
+  (File Explorer, Command Prompt, Notepad). Parser ditulis sendiri, tanpa dependensi baru. Belum terhubung ke UI.
+- `docs/PANDUAN-ANDRA.md`: catatan untuk pemilik (alur harian, teks Project instructions, menyambung GitHub, pindah akun).
+- `docs/LOG.md`: arsip log sesi dan daftar uji tahap lama.
+
+### Diperbaiki
+- Bar: ikon wifi digambar dengan `Path` sehingga tepat di tengah (glyph Segoe MDL2 Assets tidak simetris). Ikon lain tetap glyph (D25).
+
+### Berubah
+- `AGENTS.md`: tambah cara menyerahkan hasil (zip file yang berubah + pesan commit, agent tidak push), definisi
+  "selesai", batasan sandbox, dan gaya commit yang mengikuti Conventional Commits (tanpa trailer atribusi).
+- ROADMAP Tahap 5 dan DECISIONS Q9 sampai Q12: permintaan hapus tombol ×, autostart, sembunyikan taskbar Windows,
+  cek pembaruan, dan logo/ikon aplikasi dicatat, rancangan menunggu persetujuan.
+- `docs/PROGRESS.md` dipangkas jadi status, langkah berikutnya, dan tabel pengukuran. Sisanya pindah ke `docs/LOG.md`.
+
+### Dihapus
+- `docs/HANDOFF.md`, isinya digabung ke `docs/PANDUAN-ANDRA.md`.
+
 ## [0.1.1] - 2026-12-24
 
 Perbaikan keamanan skrip CI, perapihan alur CI dan rilis, dan penyederhanaan panduan serah terima.

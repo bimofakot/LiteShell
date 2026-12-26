@@ -37,3 +37,6 @@ Isi contoh di screenshot: OneDrive, Google Chrome, ONLYOFFICE, Spotify, Command 
 
 - Launcher dibuka dari "Apps Menu" dan hotkey, ditutup dengan Esc atau klik di luar.
 - Tidak ada animasi yang berjalan terus saat idle.
+- Mashell tidak muncul di taskbar maupun Alt+Tab (tool window) dan tidak membuat ikon di system tray.
+- Semua ikon di bar harus terpusat di dalam kotaknya (vertikal dan horizontal). Ikon wifi digambar dengan Path (D25).
+- Tombol × di kiri bar hanya sementara, dihapus saat sudah stabil (ROADMAP Tahap 5).

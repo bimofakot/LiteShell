@@ -2,6 +2,7 @@
 
 Baca file ini PERTAMA di setiap sesi baru, termasuk saat pindah akun. Lalu baca berurutan:
 `docs/PROGRESS.md` (posisi terakhir) → `docs/ROADMAP.md` → `docs/ARCHITECTURE.md` → `docs/DECISIONS.md` → `docs/UI-SPEC.md`.
+`docs/LOG.md` (arsip sesi lama) dan `docs/PANDUAN-ANDRA.md` (catatan untuk Andra) dibaca hanya bila perlu.
 
 ## 1. Proyek dalam satu paragraf
 
@@ -41,29 +42,58 @@ Selama sesi:
 - Karena akun bisa kena limit kapan saja, selesaikan satu potongan utuh dulu sebelum mulai potongan lain.
 
 Akhir sesi (atau saat curiga hampir kena limit):
-1. Perbarui `docs/PROGRESS.md`: yang selesai, yang setengah jadi, masalah yang diketahui, dan perintah persis untuk langkah berikutnya.
+1. Perbarui `docs/PROGRESS.md` (status, langkah berikutnya, yang perlu diuji Andra) dan `CHANGELOG.md`.
+   Catatan sesi yang panjang masuk ke `docs/LOG.md`, bukan PROGRESS.md.
 2. Pastikan kode terakhir bisa di-build, atau tandai jelas di PROGRESS.md kalau tidak.
-3. Beri pesan commit yang siap dipakai.
+3. Serahkan hasil sesuai bagian 4a.
+
+### 4a. Cara menyerahkan hasil
+
+Agent bekerja di sandbox dan TIDAK push ke GitHub. Andra yang menerapkan, menguji di Windows, commit, dan push.
+
+- Kirim satu zip bernama `mashell-<topik>.zip` (`SendUserFile`) berisi HANYA file yang berubah atau baru, dengan path
+  relatif terhadap akar repo dan tanpa folder pembungkus. Jangan sertakan `target/`, `.git/`, atau file yang tidak berubah.
+- File yang dihapus atau dipindah ditulis di `_hapus.txt` di akar zip (satu path relatif per baris). Skrip
+  `scripts/apply-zip.ps1` menghapusnya lewat `git rm` dan membuang `_hapus.txt` itu sendiri.
+- Andra menerapkan zip dengan satu perintah: `pwsh scripts/apply-zip.ps1` (mengekstrak ke folder sementara, menyalin ke repo,
+  lalu menghapus zip dan folder sementara). Jangan menyuruh Andra mengekstrak manual.
+- Di chat, tulis: daftar file (baru/diubah/dihapus), perintah uji persis, apa yang harus terlihat, lalu pesan commit
+  dalam blok kode yang siap disalin. Bila perubahannya lebih dari satu topik, buat beberapa commit dan sebutkan
+  file mana masuk commit mana.
+- Hanya sebut hasil `cargo fmt`, `clippy`, dan `test` yang benar-benar dijalankan. Kode `src/win/*` tidak bisa
+  dibuild di sandbox Linux (target Windows tidak bisa dipasang karena jaringan dibatasi), jadi nyatakan terus terang
+  bahwa bagian itu belum teruji sampai Andra mencobanya.
+- "Selesai" berarti: `cargo fmt --check`, `cargo clippy --all-targets`, `cargo test` bersih di Linux untuk bagian yang
+  bisa dicek, PROGRESS.md dan CHANGELOG.md diperbarui, dan zip serta pesan commit sudah diserahkan.
 
 ## 5. Gaya commit
 
-Pesan commit jangan terlalu ringkas. Gunakan bahasa Indonesia dengan format:
+Mengikuti Conventional Commits dan kebiasaan baik GitHub. Bahasa Indonesia.
 
 ```
-tipe(lingkup): ringkasan satu baris yang jelas
+tipe(lingkup): ringkasan imperatif, huruf kecil, tanpa titik, maksimal 72 karakter
 
-Badan pesan: apa yang berubah, kenapa perlu, dan cara mengujinya.
-Sebut juga batasan atau hal yang sengaja ditunda kalau ada.
+Badan (dibungkus di 72 karakter): apa yang berubah dan KENAPA (bukan sekadar daftar file),
+pendekatan yang dipilih bila ada alternatif, dan cara mengujinya. Satu paragraf per gagasan.
+Sebut batasan atau hal yang sengaja ditunda.
+
+Refs: #123
+BREAKING CHANGE: hanya bila format config atau perilaku lama berubah
 ```
 
-Tipe: `feat`, `fix`, `refactor`, `docs`, `chore`, `perf`, `test`. Lingkup contoh: `bar`, `launcher`, `dock`, `win`, `build`, `docs`.
+- Tipe: `feat`, `fix`, `refactor`, `docs`, `chore`, `perf`, `test`, `ci`, `build`. Lingkup contoh: `bar`, `launcher`, `dock`, `win`, `config`, `build`, `docs`.
+- Satu commit satu maksud. Jangan campur perubahan kode dan dokumen tak terkait. Jangan tulis "update" atau "fix bug" tanpa konteks.
+- Badan boleh dilewati hanya untuk perubahan sepele (typo, format). Selain itu badan wajib, tetapi singkat dan padat.
+- Subjek dan badan dibaca orang lain di `git log`, jadi tulis tanpa mengandalkan konteks chat.
+- DILARANG ada baris `Co-Authored-By`, `Claude-Session`, atau atribusi alat lain di commit dan deskripsi PR. Jangan menyebut
+  nama model atau produk AI di pesan commit; bila perlu merujuk, tulis "agent".
 
 ## 5b. Versi, catatan perubahan, dan rilis
 
 - Versi ada di `Cargo.toml` (Semantic Versioning). **Jangan buru-buru menaikkan MINOR (`0.x.0`).** Perbaikan dan penambahan kecil menaikkan PATCH (`0.1.x`). MINOR hanya untuk kemampuan besar yang utuh dan stabil, atau perubahan yang memutus perilaku lama. `1.0.0` bila sudah stabil. Tabel lengkap ada di atas `CHANGELOG.md`.
 - Setiap perubahan dicatat di `CHANGELOG.md` (bagian `[Belum dirilis]` dulu). Perbarui bersamaan dengan commit.
 - Merilis: naikkan versi di `Cargo.toml`, jalankan `cargo check` agar `Cargo.lock` ikut, pindahkan catatan ke bagian versi baru di `CHANGELOG.md`, commit, dorong ke `main`. Setelah CI di `main` lulus, workflow `release.yml` membuat tag `vX.Y.Z` dan GitHub Release stabil otomatis dari artefak CI. Jangan membuat tag manual.
-- Pindah sesi/akun Claude: lihat `docs/HANDOFF.md` (cukup baca `AGENTS.md` dan `docs/PROGRESS.md`).
+- Pindah sesi/akun Claude: lihat `docs/PANDUAN-ANDRA.md` (Claude baru cukup membaca `AGENTS.md` dan `docs/PROGRESS.md`).
 
 ## 6. Gaya kode
 

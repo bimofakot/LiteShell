@@ -66,7 +66,14 @@ Selesai bila: dock tampil di atas taskbar Windows yang di-auto-hide, penanda akt
 
 ## Tahap 5 — Pemakaian harian
 
-- [ ] Autostart opt-in dan cara mematikannya.
+Permintaan Andra, 26 Des 2026 (rancangan rinci menunggu persetujuan, lihat Q9 sampai Q12 di DECISIONS.md):
+
+- [ ] Hapus tombol × di bar setelah semuanya stabil. Keluar tetap lewat Ctrl+Alt+Q (D17), dan sebaiknya ada jalur keluar lain yang jelas.
+- [ ] Autostart saat PC menyala, bisa dinyalakan dan dimatikan (Q11). Tetap opt-in.
+- [ ] Sembunyikan taskbar bawaan Windows sepenuhnya (bukan hanya auto-hide), selalu dipulihkan saat Mashell keluar, panic, atau lewat jalur darurat (Q9).
+- [ ] Cek pembaruan: baca rilis terbaru di GitHub, beri tahu di bar bila ada versi lebih baru (Q10).
+- [ ] Logo dan ikon aplikasi (`.ico` multi-ukuran) yang disematkan ke exe (Q12).
+- [x] Mashell tidak muncul di taskbar maupun Alt+Tab (tool window), dan tidak membuat ikon di system tray. Sudah berlaku sejak Tahap 1. Pertahankan.
 - [ ] Build rilis, file `.exe` tunggal, panduan pasang dan hapus di README.
 - [ ] Tinjau ulang pemakaian RAM akhir, bandingkan dengan Seelen, catat di PROGRESS.md.
 

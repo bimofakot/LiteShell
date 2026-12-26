@@ -104,8 +104,9 @@ Mengukur RAM: jalankan Mashell, lalu `pwsh scripts/measure.ps1` dan lihat kolom 
 | [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md) | Rancangan teknis |
 | [`docs/DECISIONS.md`](docs/DECISIONS.md) | Keputusan dan alasannya |
 | [`docs/UI-SPEC.md`](docs/UI-SPEC.md) | Deskripsi tampilan target |
-| [`docs/PROGRESS.md`](docs/PROGRESS.md) | Posisi pekerjaan terakhir dan hasil uji |
-| [`docs/HANDOFF.md`](docs/HANDOFF.md) | Melanjutkan pekerjaan di sesi atau akun Claude yang baru |
+| [`docs/PROGRESS.md`](docs/PROGRESS.md) | Posisi pekerjaan terakhir dan pengukuran RAM |
+| [`docs/LOG.md`](docs/LOG.md) | Arsip log sesi dan daftar uji tahap lama |
+| [`docs/PANDUAN-ANDRA.md`](docs/PANDUAN-ANDRA.md) | Catatan pemilik: alur harian, menyiapkan akun Claude, pindah akun |
 | [`docs/GITHUB-SETUP.md`](docs/GITHUB-SETUP.md) | Pengaturan repositori yang harus dilakukan lewat web GitHub |
 | [`AGENTS.md`](AGENTS.md) | Aturan kerja untuk AI dan kontributor |
 
