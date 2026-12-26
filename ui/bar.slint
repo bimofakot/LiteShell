@@ -34,13 +34,23 @@ component Label inherits Text {
     vertical-alignment: center;
 }
 
-component IconButton inherits Rectangle {
-    in property <string> glyph;
+// Bingkai tombol ikon: ukuran, sorotan saat dilewati kursor, dan area klik. Isi ikon lewat @children.
+component IconFrame inherits Rectangle {
     callback clicked();
     width: 26px;
     height: 24px;
     border-radius: 12px;
     background: ta.has-hover ? #3a3a3a : transparent;
+
+    @children
+
+    ta := TouchArea {
+        clicked => { root.clicked(); }
+    }
+}
+
+component IconButton inherits IconFrame {
+    in property <string> glyph;
 
     Text {
         text: root.glyph;
@@ -50,9 +60,37 @@ component IconButton inherits Rectangle {
         horizontal-alignment: center;
         vertical-alignment: center;
     }
+}
 
-    ta := TouchArea {
-        clicked => { root.clicked(); }
+// Ikon wifi digambar sendiri (Path), bukan glyph font: glyph wifi di Segoe MDL2 Assets
+// tidak simetris di dalam kotaknya sehingga tampak bergeser. Kotak gambar 16x16 dipusatkan,
+// dan bentuknya sudah dihitung agar bounding box-nya tepat di tengah (x dan y = 8).
+component WifiButton inherits IconFrame {
+    Rectangle {
+        width: 16px;
+        height: 16px;
+        x: (parent.width - self.width) / 2;
+        y: (parent.height - self.height) / 2;
+
+        Path {
+            width: 100%;
+            height: 100%;
+            viewbox-width: 16;
+            viewbox-height: 16;
+            stroke: white;
+            stroke-width: 1.5px;
+            stroke-line-cap: round;
+            commands: "M 0.58 5.23 A 10.5 10.5 0 0 1 15.42 5.23 M 3.05 7.70 A 7 7 0 0 1 12.95 7.70 M 5.53 10.18 A 3.5 3.5 0 0 1 10.47 10.18";
+        }
+        // Titik di bawah lengkung.
+        Rectangle {
+            x: 6.8px;
+            y: 11.45px;
+            width: 2.4px;
+            height: 2.4px;
+            border-radius: 1.2px;
+            background: white;
+        }
     }
 }
 
@@ -124,7 +162,7 @@ export component Bar inherits Window {
         alignment: end;
 
         Pill {
-            IconButton { glyph: "\u{E701}"; clicked => { root.wifi-clicked(); } }
+            WifiButton { clicked => { root.wifi-clicked(); } }
             IconButton { glyph: "\u{E767}"; clicked => { root.volume-clicked(); } }
             IconButton { glyph: "\u{E7E7}"; clicked => { root.notify-clicked(); } }
             IconButton { glyph: "\u{E713}"; clicked => { root.settings-clicked(); } }
